@@ -930,8 +930,74 @@
         display: none;
       }
 
+      /* ================= Learn Mode ================= */
+      .start-btn.learn {
+        border-color: var(--neon-blue);
+        background: rgba(0, 243, 255, 0.1);
+        box-shadow:
+          0 0 20px rgba(0, 243, 255, 0.2),
+          inset 0 0 20px rgba(0, 243, 255, 0.1);
+      }
+      .start-btn.learn:hover {
+        background: rgba(0, 243, 255, 0.2);
+        box-shadow:
+          0 0 30px rgba(0, 243, 255, 0.6),
+          inset 0 0 20px rgba(0, 243, 255, 0.3);
+      }
+      .start-btn.learn .play-icon {
+        color: var(--neon-blue);
+        filter: drop-shadow(0 0 5px var(--neon-blue));
+      }
+
+      .lesson-box {
+        display: none;
+        flex-direction: column;
+        gap: 18px;
+        padding: 28px 20px;
+        text-align: center;
+        border-radius: 12px;
+        background: rgba(176, 38, 255, 0.06);
+        border: 1px solid rgba(176, 38, 255, 0.35);
+        box-shadow: inset 0 0 25px rgba(176, 38, 255, 0.1);
+      }
+      .lesson-box.show {
+        display: flex;
+      }
+      .lesson-title {
+        font-size: 1.5rem;
+        font-weight: 900;
+        color: var(--neon-blue);
+        text-shadow: 0 0 12px rgba(0, 243, 255, 0.6);
+        line-height: 1.7;
+      }
+      .lesson-line {
+        font-size: 1.15rem;
+        font-weight: 700;
+        line-height: 2;
+        color: var(--text-main);
+        opacity: 0;
+        animation: fadeIn 0.6s ease forwards;
+      }
+      .lesson-line .hl {
+        color: var(--neon-pink);
+        font-weight: 900;
+        text-shadow: 0 0 8px rgba(255, 0, 255, 0.6);
+      }
+      #lesson-skip {
+        display: none;
+      }
+      #lesson-skip.show {
+        display: block;
+      }
+
       /* ================= Responsive ================= */
       @media (max-width: 480px) {
+        .lesson-title {
+          font-size: 1.25rem;
+        }
+        .lesson-line {
+          font-size: 1rem;
+        }
         .panels-container {
           flex-direction: column;
         }
@@ -1010,6 +1076,11 @@
           <div class="book-list" id="book-list"></div>
         </div>
 
+        <button class="start-btn learn" id="learn-btn">
+          <span class="play-icon">📖</span>
+          شروع یادگیری
+        </button>
+
         <button class="start-btn" id="start-btn">
           <span class="play-icon">▶</span>
           شروع تست
@@ -1040,7 +1111,10 @@
       <div id="quiz-modal">
         <div class="quiz-card glass-panel">
           <div class="quiz-header">
-            <span>سوال <span id="current-q-num">1</span></span>
+            <span
+              ><span id="q-label">سوال</span>
+              <span id="current-q-num">1</span></span
+            >
             <span id="quiz-grade">نمره: --</span>
             <span id="quiz-score">امتیاز: 0</span>
           </div>
@@ -1052,9 +1126,12 @@
             <div id="timer-text">30</div>
           </div>
 
+          <div class="lesson-box" id="lesson-box"></div>
+          <button class="btn full" id="lesson-skip">برو به سؤال ←</button>
+
           <div class="question-box" id="question-text">...</div>
 
-          <div class="divider"></div>
+          <div class="divider" id="q-divider"></div>
 
           <div class="options-container" id="options-container"></div>
 
@@ -1173,6 +1250,7 @@
 
         // ================= Config =================
         const QUESTION_TIME_MS = 30000; // زمان هر سوال
+        const LESSON_TIME_MS = 30000; // زمان نمایش مطلب در حالت یادگیری
         const REVIEW_TIME_MS = 7000; // زمان نمایش توضیح بعد از پاسخ
         const READY_BUFFER = 2; // تعداد سوال آماده در صف (B و C)
         const CHUNK_SIZE = 1800; // اندازه هر تکه از منبع
@@ -1871,6 +1949,25 @@
         }
 
         // ================= AI question generation =================
+        function buildLearnPrompt(text) {
+          return (
+            "تو یک معلم ماهر هستی. از «متن منبع» زیر یک مطلب مهم و مستقل را انتخاب کن و آن را خیلی ساده آموزش بده، سپس یک سوال چهارگزینه‌ای فقط از همان مطلب بساز.\n" +
+            "قوانین:\n" +
+            "- lesson.title: عنوان کوتاه (حداکثر ۶ کلمه).\n" +
+            "- lesson.lines: ۳ تا ۵ خط خیلی کوتاه و ساده (هر خط حداکثر ۱۲ کلمه). خواندن همه خط‌ها حدود ۳۰ ثانیه طول بکشد. کلمات کلیدی را با ** دور آن مشخص کن، مثل: **واجب** است.\n" +
+            "- جواب سوال باید مستقیم از خط‌های lesson پیدا شود.\n" +
+            "- فقط یک گزینه درست باشد و سه گزینه غلط، قابل قبول و هم‌سطح باشند.\n" +
+            "- explanation: ۱ تا ۲ جمله کوتاه که بگوید چرا جواب درست است.\n" +
+            "- همه چیز را به زبان فارسی بنویس و فقط بر اساس همین متن.\n" +
+            "- فقط JSON خالص بده، بدون هیچ متن دیگر و بدون ```، با این قالب:\n" +
+            '{"lesson":{"title":"...","lines":["...","...","..."]},"question":"...","options":["...","...","...","..."],"correct":0,"explanation":"..."}\n' +
+            "(مقدار correct شماره گزینه درست است: عدد 0 تا 3)\n\n" +
+            'متن منبع:\n"""\n' +
+            text +
+            '\n"""'
+          );
+        }
+
         function buildPrompt(text) {
           return (
             "تو یک طراح آزمون هستی. بر اساس «متن منبع» زیر دقیقاً یک سوال چهارگزینه‌ای بساز.\n" +
@@ -1888,7 +1985,7 @@
           );
         }
 
-        function parseQuestion(content) {
+        function parseQuestion(content, mode) {
           if (typeof content !== "string") return null;
           let s = content.replace(/```json|```/gi, "");
           const a = s.indexOf("{"),
@@ -1918,6 +2015,23 @@
           const explanation =
             typeof o.explanation === "string" ? o.explanation.trim() : "";
           if (!o.question.trim() || !explanation) return null;
+          let lesson = null;
+          if (mode === "learn") {
+            const L = o.lesson;
+            if (
+              !L ||
+              typeof L.title !== "string" ||
+              !L.title.trim() ||
+              !Array.isArray(L.lines)
+            )
+              return null;
+            const lines = L.lines
+              .map((x) => String(x).trim())
+              .filter(Boolean)
+              .slice(0, 6);
+            if (lines.length < 2) return null;
+            lesson = { title: L.title.trim(), lines };
+          }
           // بُر زدن گزینه‌ها تا جواب درست همیشه در یک جایگاه نباشد
           const order = [0, 1, 2, 3];
           for (let i = 3; i > 0; i--) {
@@ -1929,12 +2043,16 @@
             options: order.map((i) => opts[i]),
             correct: order.indexOf(c),
             explanation,
+            lesson,
           };
         }
 
-        async function generateQuestion(signal, setStatus) {
+        async function generateQuestion(signal, setStatus, mode) {
           const chunk = pickChunk();
-          const prompt = buildPrompt(chunk.text);
+          const prompt =
+            mode === "learn"
+              ? buildLearnPrompt(chunk.text)
+              : buildPrompt(chunk.text);
 
           for (let attempt = 0; attempt < 12; attempt++) {
             if (signal.aborted) throw new DOMException("Aborted", "AbortError");
@@ -2030,7 +2148,7 @@
               json.choices[0] &&
               json.choices[0].message &&
               json.choices[0].message.content;
-            const q = parseQuestion(content);
+            const q = parseQuestion(content, mode);
             if (!q) {
               st.mu[slot.m] = now + 5000;
               continue;
@@ -2046,7 +2164,8 @@
         let quiz = null;
         let phase = "idle"; // loading | answering | review | idle
 
-        function startQuiz() {
+        function startQuiz(mode) {
+          mode = mode === "learn" ? "learn" : "test";
           if (!keys.some((k) => ks(k).status !== "invalid")) {
             toast("اول در تنظیمات (⚙) یک کلید اضافه کن");
             openSettings();
@@ -2064,6 +2183,7 @@
           }
 
           quiz = {
+            mode,
             active: true,
             ready: [],
             inflight: false,
@@ -2081,6 +2201,9 @@
             deadline: 0,
             total: QUESTION_TIME_MS,
           };
+          $("q-label").textContent = mode === "learn" ? "مطلب" : "سوال";
+          $("end-btn").textContent =
+            mode === "learn" ? "پایان یادگیری" : "پایان آزمون";
           $("main-page").classList.add("blurred");
           $("quiz-modal").classList.add("active");
           updateQuizHeader();
@@ -2099,10 +2222,14 @@
           )
             return;
           qz.inflight = true;
-          generateQuestion(qz.abort.signal, (s) => {
-            qz.status = s;
-            if (phase === "loading" && quiz === qz) renderLoading();
-          })
+          generateQuestion(
+            qz.abort.signal,
+            (s) => {
+              qz.status = s;
+              if (phase === "loading" && quiz === qz) renderLoading();
+            },
+            qz.mode,
+          )
             .then((q) => {
               qz.ready.push(q);
               qz.fails = 0;
@@ -2130,7 +2257,49 @@
             });
         }
 
+        // view: "lesson" (نمایش مطلب) یا "question" (سوال و گزینه‌ها)
+        function setView(view) {
+          const isLesson = view === "lesson";
+          $("lesson-box").classList.toggle("show", isLesson);
+          $("lesson-skip").classList.toggle("show", isLesson);
+          $("question-text").style.display = isLesson ? "none" : "";
+          $("q-divider").style.display = isLesson ? "none" : "";
+          $("options-container").style.display = isLesson ? "none" : "";
+        }
+
+        function renderLesson(lesson) {
+          const box = $("lesson-box");
+          box.innerHTML = "";
+          const t = document.createElement("div");
+          t.className = "lesson-title";
+          t.textContent = lesson.title;
+          box.appendChild(t);
+          lesson.lines.forEach((line, i) => {
+            const d = document.createElement("div");
+            d.className = "lesson-line";
+            d.style.animationDelay = 0.5 + i * 0.9 + "s";
+            line.split("**").forEach((part, j) => {
+              if (!part) return;
+              if (j % 2 === 1) {
+                const s = document.createElement("span");
+                s.className = "hl";
+                s.textContent = part;
+                d.appendChild(s);
+              } else d.appendChild(document.createTextNode(part));
+            });
+            box.appendChild(d);
+          });
+        }
+
+        function goQuestion() {
+          if (!quiz || !quiz.active || phase !== "learning") return;
+          phase = "answering";
+          setView("question");
+          startTimer(QUESTION_TIME_MS, false);
+        }
+
         function renderLoading() {
+          setView("question");
           const q = $("question-text");
           q.classList.add("loading");
           q.textContent =
@@ -2154,7 +2323,6 @@
           const q = quiz.ready.shift();
           quiz.current = q;
           quiz.n++;
-          phase = "answering";
           $("current-q-num").textContent = quiz.n;
           const qb = $("question-text");
           qb.classList.remove("loading");
@@ -2174,7 +2342,16 @@
             $("options-container").appendChild(label);
           });
 
-          startTimer(QUESTION_TIME_MS, false);
+          if (quiz.mode === "learn" && q.lesson) {
+            phase = "learning";
+            renderLesson(q.lesson);
+            setView("lesson");
+            startTimer(LESSON_TIME_MS, false);
+          } else {
+            phase = "answering";
+            setView("question");
+            startTimer(QUESTION_TIME_MS, false);
+          }
           pump(); // وقتی سوال فعلی نمایش داده می‌شود، سوال بعدی در حال طراحی است
         }
 
@@ -2196,6 +2373,9 @@
           if (phase === "review") {
             $("timer-text").textContent = "بعدی: " + secs;
             bar.classList.remove("low");
+          } else if (phase === "learning") {
+            $("timer-text").textContent = "مطالعه: " + secs;
+            bar.classList.remove("low");
           } else {
             $("timer-text").textContent = secs + " ثانیه";
             bar.classList.toggle("low", secs <= 10);
@@ -2203,6 +2383,7 @@
           if (left <= 0) {
             clearInterval(quiz.timerId);
             if (phase === "answering") settle(null);
+            else if (phase === "learning") goQuestion();
             else if (phase === "review") showNext();
           }
         }
@@ -2271,6 +2452,7 @@
                 : "wrong",
             source: q.source,
             model: q.model,
+            mode: quiz.mode,
           }).catch(() => {
             /* ذخیره تاریخچه اختیاری است */
           });
@@ -2489,7 +2671,9 @@
 
         // ================= Events =================
         function bindEvents() {
-          $("start-btn").addEventListener("click", startQuiz);
+          $("start-btn").addEventListener("click", () => startQuiz("test"));
+          $("learn-btn").addEventListener("click", () => startQuiz("learn"));
+          $("lesson-skip").addEventListener("click", goQuestion);
           $("end-btn").addEventListener("click", endQuiz);
           $("open-settings").addEventListener("click", openSettings);
           $("close-settings").addEventListener("click", closeSettings);
