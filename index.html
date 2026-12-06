@@ -142,32 +142,24 @@
         color: var(--neon-blue);
         flex: 1;
         text-align: center;
-      }
-
-      .profile-circle {
-        width: 60px;
-        height: 60px;
-        border: 2px solid var(--neon-purple);
-        border-radius: 50%;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        font-size: 1.5rem;
-        background: rgba(176, 38, 255, 0.1);
-        box-shadow:
-          0 0 15px rgba(176, 38, 255, 0.4),
-          inset 0 0 10px rgba(176, 38, 255, 0.2);
+        min-height: 1.6em;
+        line-height: 1.6;
         position: relative;
-        flex-shrink: 0;
       }
 
-      .profile-circle::after {
-        content: "";
-        position: absolute;
-        inset: -5px;
-        border-radius: 50%;
-        border: 1px dashed var(--neon-pink);
-        animation: spin 10s linear infinite;
+      .motivation-text.typing::after {
+        content: "▌";
+        color: var(--neon-pink);
+        text-shadow: 0 0 8px var(--neon-pink);
+        margin-right: 2px;
+        animation: blink 0.7s step-end infinite;
+        font-weight: 400;
+      }
+
+      @keyframes blink {
+        50% {
+          opacity: 0;
+        }
       }
 
       .gear-btn {
@@ -234,14 +226,26 @@
         text-shadow: 0 0 8px var(--neon-pink);
       }
 
+      /* 3D Chart */
       .chart-container {
         width: 100%;
-        height: 50px;
+        height: 70px;
         position: relative;
+        perspective: 200px;
+        overflow: hidden;
+        border-radius: 8px;
+        background: radial-gradient(
+          ellipse at 50% 100%,
+          rgba(0, 243, 255, 0.08),
+          transparent 70%
+        );
       }
 
-      .chart-container svg path {
-        filter: drop-shadow(0 0 5px var(--neon-purple));
+      .chart-container svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
       }
 
       /* Start Button */
@@ -789,6 +793,26 @@
         line-height: 1.7;
       }
 
+      .timer-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 10px;
+      }
+      .timer-field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        font-size: 0.78rem;
+        color: var(--text-muted);
+      }
+      .timer-field .input {
+        padding: 10px;
+        text-align: center;
+        direction: ltr;
+        font-weight: 700;
+        color: var(--neon-blue);
+      }
+
       .list-item {
         display: flex;
         justify-content: space-between;
@@ -866,12 +890,6 @@
       #toast.show {
         opacity: 1;
         transform: translateX(-50%) translateY(0);
-      }
-
-      @keyframes spin {
-        100% {
-          transform: rotate(360deg);
-        }
       }
 
       /* ================= Library ================= */
@@ -1019,6 +1037,9 @@
         .motivation-text {
           font-size: 0.9rem;
         }
+        .timer-grid {
+          grid-template-columns: 1fr;
+        }
       }
     </style>
   </head>
@@ -1027,8 +1048,7 @@
       <!-- ================= MAIN PAGE ================= -->
       <div id="main-page">
         <div class="header">
-          <div class="profile-circle">👤</div>
-          <div class="motivation-text">تو از پسش برمیای... ادامه بده</div>
+          <div class="motivation-text" id="motivation-text"></div>
           <button class="gear-btn" id="open-settings" title="تنظیمات">⚙</button>
         </div>
 
@@ -1039,11 +1059,7 @@
               عملکرد کلی: <span><span id="overall-progress">0</span>%</span>
             </div>
             <div class="chart-container">
-              <svg
-                viewBox="0 0 100 30"
-                preserveAspectRatio="none"
-                style="width: 100%; height: 100%"
-              >
+              <svg viewBox="0 0 200 70" preserveAspectRatio="none">
                 <defs>
                   <linearGradient
                     id="neonGradient"
@@ -1055,16 +1071,88 @@
                     <stop offset="0%" stop-color="#00f3ff" />
                     <stop offset="100%" stop-color="#b026ff" />
                   </linearGradient>
+                  <linearGradient
+                    id="areaGradient"
+                    x1="0%"
+                    y1="0%"
+                    x2="0%"
+                    y2="100%"
+                  >
+                    <stop offset="0%" stop-color="rgba(0, 243, 255, 0.35)" />
+                    <stop offset="100%" stop-color="rgba(176, 38, 255, 0)" />
+                  </linearGradient>
+                  <filter
+                    id="chartGlow"
+                    x="-50%"
+                    y="-50%"
+                    width="200%"
+                    height="200%"
+                  >
+                    <feGaussianBlur stdDeviation="1.2" result="blur" />
+                    <feMerge>
+                      <feMergeNode in="blur" />
+                      <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                  </filter>
                 </defs>
+
+                <!-- Perspective grid (converging to vanishing point) -->
+                <g
+                  stroke="rgba(0, 243, 255, 0.08)"
+                  stroke-width="0.4"
+                  fill="none"
+                >
+                  <line x1="0" y1="70" x2="100" y2="15" />
+                  <line x1="50" y1="70" x2="100" y2="15" />
+                  <line x1="100" y1="70" x2="100" y2="15" />
+                  <line x1="150" y1="70" x2="100" y2="15" />
+                  <line x1="200" y1="70" x2="100" y2="15" />
+                </g>
+
+                <!-- Horizontal grid -->
+                <g
+                  stroke="rgba(255, 255, 255, 0.07)"
+                  stroke-width="0.5"
+                  fill="none"
+                >
+                  <line x1="0" y1="15" x2="200" y2="15" />
+                  <line x1="0" y1="35" x2="200" y2="35" />
+                  <line x1="0" y1="55" x2="200" y2="55" />
+                </g>
+
+                <!-- Area fill under line -->
+                <path
+                  id="performance-chart-area"
+                  d=""
+                  fill="url(#areaGradient)"
+                />
+
+                <!-- 3D shadow layer (depth) -->
+                <path
+                  id="performance-chart-shadow"
+                  d="M 0 58 L 200 58"
+                  fill="none"
+                  stroke="rgba(176, 38, 255, 0.45)"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  transform="translate(3, 4)"
+                />
+
+                <!-- Main glowing line -->
                 <path
                   id="performance-chart-line"
-                  d="M 0 25 L 100 25"
+                  d="M 0 58 L 200 58"
                   fill="none"
                   stroke="url(#neonGradient)"
                   stroke-width="2"
                   stroke-linecap="round"
                   stroke-linejoin="round"
+                  filter="url(#chartGlow)"
                 />
+
+                <!-- Data points -->
+                <g id="performance-chart-points"></g>
               </svg>
             </div>
           </div>
@@ -1210,7 +1298,53 @@
           </div>
 
           <div class="section">
-            <h3>۴) داده‌ها</h3>
+            <h3>۴) زمان‌بندی آزمون و یادگیری</h3>
+            <p class="hint">
+              زمان هر بخش را بر حسب ثانیه تنظیم کن. تغییرات فوراً ذخیره می‌شود و
+              در آزمون‌های بعدی اعمال می‌شود.
+            </p>
+            <div class="timer-grid">
+              <label class="timer-field">
+                زمان هر سوال
+                <input
+                  class="input"
+                  id="timer-question"
+                  type="number"
+                  min="5"
+                  max="300"
+                  step="5"
+                  value="30"
+                />
+              </label>
+              <label class="timer-field">
+                زمان مطالعه (یادگیری)
+                <input
+                  class="input"
+                  id="timer-lesson"
+                  type="number"
+                  min="5"
+                  max="300"
+                  step="5"
+                  value="30"
+                />
+              </label>
+              <label class="timer-field">
+                زمان نمایش پاسخ
+                <input
+                  class="input"
+                  id="timer-review"
+                  type="number"
+                  min="3"
+                  max="120"
+                  step="1"
+                  value="7"
+                />
+              </label>
+            </div>
+          </div>
+
+          <div class="section">
+            <h3>۵) داده‌ها</h3>
             <p class="hint" id="data-info"></p>
             <div class="row">
               <button class="btn danger small" id="reset-stats">
@@ -1249,11 +1383,18 @@
         "use strict";
 
         // ================= Config =================
-        const QUESTION_TIME_MS = 30000; // زمان هر سوال
-        const LESSON_TIME_MS = 30000; // زمان نمایش مطلب در حالت یادگیری
-        const REVIEW_TIME_MS = 7000; // زمان نمایش توضیح بعد از پاسخ
+        const DEFAULT_TIMERS = {
+          question: 30000, // زمان هر سوال (ms)
+          lesson: 30000, // زمان نمایش مطلب در حالت یادگیری (ms)
+          review: 7000, // زمان نمایش توضیح بعد از پاسخ (ms)
+        };
+        let timers = { ...DEFAULT_TIMERS };
+        const LS_TIMERS = "oq_timers";
+        const MOTIVATION_INTERVAL = 15000; // هر ۱۵ ثانیه یک جمله جدید
+
         const READY_BUFFER = 2; // تعداد سوال آماده در صف (B و C)
         const CHUNK_SIZE = 1800; // اندازه هر تکه از منبع
+        const PDF_FMT = 2; // نسخه فرمت استخراج PDF (با تغییر، کتاب‌های قدیمی دوباره استخراج می‌شوند)
         const API_URL = "https://openrouter.ai/api/v1/chat/completions";
         const AUTH_URL = "https://openrouter.ai/api/v1/auth/key";
         const MODELS_URL = "https://openrouter.ai/api/v1/models";
@@ -1268,6 +1409,110 @@
           "particle-ai/particle-1:free",
           "nvidia/nemotron-3-ultra-550b-a55b:free",
           "openrouter/auto",
+        ];
+
+        // ۱۰۰ جمله انگیزشی برای نمایش با افکت تایپ
+        const MOTIVATIONS = [
+          "هر روز یک قدم به هدفت نزدیک‌تر می‌شی.",
+          "تو از پسش برمیای، فقط شروع کن.",
+          "موفقیت از همین لحظه‌ها ساخته می‌شه.",
+          "هر اشتباه یک فرصت برای یادگیریه.",
+          "خودت رو باور داشته باش، تو می‌تونی.",
+          "تمرین کلید استادی است.",
+          "تلاش امروزت، آینده‌ات رو می‌سازه.",
+          "وقتی خسته شدی، یعنی داری پیشرفت می‌کنی.",
+          "ذهن تو قدرتمندتر از چیزیه که فکر می‌کنی.",
+          "یک قدم کوچیک بهتر از صفر قدمه.",
+          "هیچی جای تمرین مداوم رو نمی‌گیره.",
+          "تو در مسیر درستی قرار داری.",
+          "خودت رو فقط با دیروزِ خودت مقایسه کن.",
+          "هر سوال یک پله نردبانه.",
+          "یادگیری یک سفر است، نه مسابقه.",
+          "استراحت هم بخشی از یادگیریه.",
+          "بهترین سرمایه‌گذاری روی خودته.",
+          "با اعتماد به نفس جلو برو.",
+          "موفقیت یک شبه به دست نمیاد.",
+          "کوچیک شروع کن، بزرگ بشو.",
+          "امروز بهترین روز برای شروع دوباره‌ست.",
+          "پشتکار تو رو به قله می‌رسونه.",
+          "اشتباه نکردن یعنی تلاش نکردن.",
+          "تو لیاقت بهترین‌ها رو داری.",
+          "تمرکزت رو روی پیشرفت بذار.",
+          "هر روز بهتر از دیروز.",
+          "نگران نباش، فقط ادامه بده.",
+          "علم چراغ راه آینده‌ست.",
+          "تو مسیر موفقیت رو پیدا کردی.",
+          "سختی‌ها موقتی‌اند، یادگیری ماندگار.",
+          "با هر تمرین قوی‌تر می‌شی.",
+          "مغزت مثل عضله رشد می‌کنه.",
+          "زحمت امروز، افتخار فردا.",
+          "به خودت سخت بگیر تا راحت زندگی کنی.",
+          "پیشرفت تدریجی بهتر از کمال موقته.",
+          "با عشق یاد بگیر.",
+          "یادگیری هیچ‌وقت دیر نیست.",
+          "تو در مسیر قهرمان‌ها قرار داری.",
+          "از شکست نترس، از تسلیم بترس.",
+          "هر پایان یک شروع تازه‌ست.",
+          "تمرکز روی هدف، نه روی مشکلات.",
+          "جواب همه سوالات توی تلاشه.",
+          "با صبر و پشتکار به همه چیز می‌رسی.",
+          "انگیزه رو از درونت پیدا کن.",
+          "یک روز این تلاش‌ها رو یادت میاد و لبخند می‌زنی.",
+          "بهترین نسخه خودت رو بساز.",
+          "شکست مقدمه پیروزیه.",
+          "تو قوی‌تر از سختی‌هایی.",
+          "با هر قدم، به رویا نزدیک‌تر.",
+          "از هر اشتباه درس بگیر.",
+          "تو این مسیر تنها نیستی.",
+          "ایمان داشته باش که می‌تونی.",
+          "پیشرفت آهسته اما پیوسته.",
+          "آرزوهای بزرگ، تلاش بزرگ می‌خوان.",
+          "با امید ادامه بده.",
+          "هر روز یک فرصت تازه‌ست.",
+          "ذهنت رو قوی کن تا زندگی‌ات قوی بشه.",
+          "باور کن که لایق موفقی.",
+          "پشتکار تو رو به موفقیت می‌رسونه.",
+          "تمرین امروز، استادی فردا.",
+          "هیچ مانعی نمی‌تونه تو رو متوقف کنه.",
+          "تو داری بهتر از دیروزت می‌شی.",
+          "هر سوال یک تجربه جدید.",
+          "پیشرفت رو جشن بگیر، هر چقدر کوچیک.",
+          "تو می‌تونی به هر چیزی که می‌خوای برسی.",
+          "لبخند بزن، تو داری پیشرفت می‌کنی.",
+          "کارت رو با عشق انجام بده.",
+          "راز موفقیت در تداوم است.",
+          "تو مسیر درست قدم برداشتی.",
+          "با هر سوال باهوش‌تر می‌شی.",
+          "از خودت ممنون باش که ادامه می‌دی.",
+          "آینده روشن، با تلاش امروز.",
+          "بی‌نقص نبودن نشانه ناتوانی نیست.",
+          "هر روز یک فرصت برای بهتر شدنه.",
+          "با اشتیاق یاد بگیر.",
+          "تو پیشرفتت رو باور کن.",
+          "سخت‌کوشی بال‌های پروازه.",
+          "مسیر طولانی، قدم‌های پیوسته.",
+          "تو دقیقاً همونی که لازمه.",
+          "با آرامش پیش برو.",
+          "هر قدم تو ارزشمند است.",
+          "یادگیری یک هدیه به خودته.",
+          "تو همیشه در حال بهتر شدنی.",
+          "تمرکز، راز موفقیت.",
+          "با هر تمرین نبوغی می‌سازی.",
+          "امیدوار باش به آینده‌ای که می‌سازی.",
+          "تو مسیر رویاهات هستی.",
+          "با انگیزه ادامه بده.",
+          "هر روز یک نسخه بهتر از خودت.",
+          "موفقیت نزدیکه، فقط ادامه بده.",
+          "تلاش‌هات بی‌پاسخ نمی‌مونه.",
+          "تو لایق افتخارآفرینی هستی.",
+          "با خودت مهربون باش و ادامه بده.",
+          "پیشرفت یعنی یک قدم جلوتر از دیروز.",
+          "رویاهای بزرگ شروع کوچیک دارن.",
+          "با تمرکز، هر چیز ممکنه.",
+          "استعداد با تمرین شکوفا می‌شه.",
+          "تو مسیر ستاره‌ها قرار داری.",
+          "با هر قدم بالاتر می‌ری.",
+          "خودت رو دست کم نگیر، تو فوق‌العاده‌ای.",
         ];
 
         const LS_KEYS = "oq_keys";
@@ -1349,6 +1594,81 @@
           return n > 1024 * 1024
             ? (n / 1024 / 1024).toFixed(1) + " MB"
             : Math.max(1, Math.round(n / 1024)) + " KB";
+        }
+
+        // ================= Timers =================
+        function loadTimers() {
+          const t = store.get(LS_TIMERS, null);
+          if (t && typeof t === "object") {
+            timers.question = Math.max(
+              5000,
+              Math.min(300000, Number(t.question) || DEFAULT_TIMERS.question),
+            );
+            timers.lesson = Math.max(
+              5000,
+              Math.min(300000, Number(t.lesson) || DEFAULT_TIMERS.lesson),
+            );
+            timers.review = Math.max(
+              3000,
+              Math.min(120000, Number(t.review) || DEFAULT_TIMERS.review),
+            );
+          }
+        }
+        function saveTimers() {
+          store.set(LS_TIMERS, timers);
+        }
+        function syncTimerInputs() {
+          $("timer-question").value = String(
+            Math.round(timers.question / 1000),
+          );
+          $("timer-lesson").value = String(Math.round(timers.lesson / 1000));
+          $("timer-review").value = String(Math.round(timers.review / 1000));
+        }
+        function readTimerInputs() {
+          const q = parseInt($("timer-question").value, 10);
+          const l = parseInt($("timer-lesson").value, 10);
+          const r = parseInt($("timer-review").value, 10);
+          timers.question = Math.max(5, Math.min(300, q || 30)) * 1000;
+          timers.lesson = Math.max(5, Math.min(300, l || 30)) * 1000;
+          timers.review = Math.max(3, Math.min(120, r || 7)) * 1000;
+          saveTimers();
+          syncTimerInputs();
+        }
+
+        // ================= Motivation Typewriter =================
+        let motivationTimer = null;
+        let typeTimer = null;
+        let lastMotivationIdx = -1;
+
+        function pickMotivation() {
+          let idx;
+          do {
+            idx = Math.floor(Math.random() * MOTIVATIONS.length);
+          } while (idx === lastMotivationIdx && MOTIVATIONS.length > 1);
+          lastMotivationIdx = idx;
+          return MOTIVATIONS[idx];
+        }
+
+        function typeMotivation() {
+          const el = $("motivation-text");
+          if (!el) return;
+          const text = pickMotivation();
+          clearTimeout(typeTimer);
+          el.textContent = "";
+          el.classList.add("typing");
+          let i = 0;
+          (function typeChar() {
+            if (i < text.length) {
+              el.textContent += text[i++];
+              typeTimer = setTimeout(typeChar, 55);
+            }
+          })();
+        }
+
+        function startMotivationRotator() {
+          typeMotivation();
+          clearInterval(motivationTimer);
+          motivationTimer = setInterval(typeMotivation, MOTIVATION_INTERVAL);
         }
 
         // ================= IndexedDB (با حافظه موقت به‌عنوان پشتیبان) =================
@@ -1468,23 +1788,88 @@
           updatePerformanceChart();
         }
 
+        // ================= 3D Line Chart =================
         function updatePerformanceChart() {
           const line = $("performance-chart-line");
+          const shadow = $("performance-chart-shadow");
+          const area = $("performance-chart-area");
+          const pointsG = $("performance-chart-points");
+          if (!line || !shadow || !area || !pointsG) return;
+
+          pointsG.innerHTML = "";
+
           const recent = userProgress.answerHistory.slice(-10);
+          const W = 200;
+          const H = 70;
+          const topY = 12;
+          const botY = 58;
+
+          // حالت خالی: خط پایه
           if (recent.length === 0) {
-            line.setAttribute("d", "M 0 25 L 100 25");
+            const base = `M 0 ${botY} L ${W} ${botY}`;
+            line.setAttribute("d", base);
+            shadow.setAttribute("d", base);
+            area.setAttribute("d", "");
             return;
           }
+
+          const pts = [];
           if (recent.length === 1) {
-            const y = recent[0] ? 6 : 25;
-            line.setAttribute("d", `M 35 ${y} L 65 ${y}`);
-            return;
+            const y = recent[0] ? topY + 3 : botY - 3;
+            pts.push({ x: W / 2 - 14, y, ok: recent[0], hidden: true });
+            pts.push({ x: W / 2 + 14, y, ok: recent[0], hidden: true });
+            pts.push({ x: W / 2, y, ok: recent[0], hidden: false });
+          } else {
+            recent.forEach((ok, i) => {
+              const x = (i / (recent.length - 1)) * W;
+              const y = ok ? topY : botY;
+              pts.push({ x, y, ok, hidden: false });
+            });
           }
-          const pts = recent.map(
-            (ok, i) =>
-              `${((i / (recent.length - 1)) * 100).toFixed(1)} ${ok ? 6 : 25}`,
-          );
-          line.setAttribute("d", "M " + pts.join(" L "));
+
+          // ساخت مسیر منحنی نرم با Bezier
+          let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+          for (let i = 1; i < pts.length; i++) {
+            const p0 = pts[i - 1];
+            const p1 = pts[i];
+            const mx = (p0.x + p1.x) / 2;
+            d += ` C ${mx.toFixed(1)} ${p0.y.toFixed(1)}, ${mx.toFixed(
+              1,
+            )} ${p1.y.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
+          }
+
+          line.setAttribute("d", d);
+          shadow.setAttribute("d", d);
+
+          // ناحیه زیر خط
+          const firstX = pts[0].x.toFixed(1);
+          const lastX = pts[pts.length - 1].x.toFixed(1);
+          area.setAttribute("d", `${d} L ${lastX} ${H} L ${firstX} ${H} Z`);
+
+          // نقاط داده (درخشان)
+          pts.forEach((p) => {
+            if (p.hidden) return;
+            const c = document.createElementNS(
+              "http://www.w3.org/2000/svg",
+              "circle",
+            );
+            c.setAttribute("cx", p.x.toFixed(1));
+            c.setAttribute("cy", p.y.toFixed(1));
+            c.setAttribute("r", "2.2");
+            c.setAttribute("fill", p.ok ? "#00ff66" : "#ff003c");
+            c.setAttribute("filter", "url(#chartGlow)");
+            c.setAttribute("opacity", "0.95");
+            pointsAnimateIn(c);
+            pointsG.appendChild(c);
+          });
+        }
+
+        function pointsAnimateIn(el) {
+          el.style.opacity = "0";
+          requestAnimationFrame(() => {
+            el.style.transition = "opacity 0.4s ease";
+            el.style.opacity = "0.95";
+          });
         }
 
         // ================= Resources =================
@@ -1516,7 +1901,7 @@
         ]);
         const FA_WEIRD = /[ؾؿٌٍ٘٬٪ٟٕ٫ػ]/g;
         function faCount(s) {
-          return (s.match(/[؀-ۿ]/g) || []).length;
+          return (s.match(/[\u0600-\u06FF]/g) || []).length;
         }
         function weirdDensity(s) {
           const f = faCount(s);
@@ -1524,7 +1909,7 @@
         }
         function strongRatio(s) {
           const tk = s
-            .split(/[\s‌]+/)
+            .split(/[\s\u200c]+/)
             .map((w) => w.replace(/[.،؛:()«»؟!"]/g, ""))
             .filter(Boolean);
           if (!tk.length) return 0;
@@ -1540,9 +1925,9 @@
               out.push("");
               continue;
             }
-            if (/صفحه[‌\s]*آر/.test(l)) continue; // سرصفحه تکراری
+            if (/صفحه[\u200c\s]*آر/.test(l)) continue; // سرصفحه تکراری
             if (/\.{6,}/.test(l)) continue; // خطوط فهرست مطالب
-            if (/^[\d٠-٩۰-۹\s.،:]+$/.test(l)) continue; // فقط عدد
+            if (/^[\d\u0660-\u0669\u06F0-\u06F9\s.،:]+$/.test(l)) continue; // فقط عدد
             if (faCount(l) >= 15 && weirdDensity(l) >= 12) continue; // خط خراب
             out.push(l);
           }
@@ -1551,6 +1936,20 @@
         function isGoodChunk(c) {
           if (faCount(c) < c.length * 0.4) return true; // متن غیرفارسی: بررسی نمی‌شود
           return strongRatio(c) >= 0.03 && weirdDensity(c) < 8;
+        }
+
+        // برش پاراگراف بلند: ترجیحاً سر خط یا فاصله، نه وسط کلمه
+        function sliceSmart(p) {
+          const out = [];
+          while (p.length > CHUNK_SIZE) {
+            let cut = p.lastIndexOf("\n", CHUNK_SIZE);
+            if (cut < CHUNK_SIZE * 0.5) cut = p.lastIndexOf(" ", CHUNK_SIZE);
+            if (cut <= 0) cut = CHUNK_SIZE;
+            out.push(p.slice(0, cut));
+            p = p.slice(cut).trim();
+          }
+          if (p) out.push(p);
+          return out;
         }
 
         function chunkText(text) {
@@ -1569,8 +1968,7 @@
           for (const p of paras) {
             if (p.length > CHUNK_SIZE) {
               flush();
-              for (let i = 0; i < p.length; i += CHUNK_SIZE)
-                out.push(p.slice(i, i + CHUNK_SIZE));
+              sliceSmart(p).forEach((s) => out.push(s));
               continue;
             }
             if (cur && cur.length + p.length > CHUNK_SIZE) flush();
@@ -1657,10 +2055,12 @@
           for (let i = 1; i <= pdf.numPages; i++) {
             const page = await pdf.getPage(i);
             const content = await page.getTextContent();
+            // خط‌ها حفظ می‌شوند (hasEOL) تا فیلترهای cleanText روی هر خط جدا کار کنند
             const t = content.items
-              .map((it) => it.str)
-              .join(" ")
-              .replace(/\s+/g, " ")
+              .map((it) => it.str + (it.hasEOL ? "\n" : " "))
+              .join("")
+              .replace(/[ \t]+/g, " ")
+              .replace(/ ?\n ?/g, "\n")
               .trim();
             if (t) pages.push(t);
             onProgress(i, pdf.numPages);
@@ -1765,8 +2165,10 @@
         }
 
         // متن کتاب فقط وقتی انتخاب شود استخراج و ذخیره می‌شود
+        // PDFهایی که با فرمت قدیمی استخراج شده‌اند (بدون v) یک‌بار دوباره استخراج می‌شوند
         async function ensureBookText(name) {
-          if (resources.some((r) => r.name === name)) return true;
+          const old = resources.find((r) => r.name === name);
+          if (old && (!/\.pdf$/i.test(name) || old.v === PDF_FMT)) return true;
           resLoading = true;
           try {
             const text = /\.txt$/i.test(name)
@@ -1784,19 +2186,21 @@
                 );
             if (text.length < 150) {
               toast("متن قابل استفاده‌ای در این فایل نبود: " + name);
-              return false;
+              return !!old;
             }
+            if (old) await dbDel("resources", old.id);
             await dbAdd("resources", {
               name,
               text,
               size: text.length,
               addedAt: Date.now(),
+              v: PDF_FMT,
             });
             await loadResources();
             return true;
           } catch (e) {
             toast("خواندن کتاب ناموفق بود: " + name);
-            return false;
+            return !!old;
           } finally {
             resLoading = false;
             setResStatus("");
@@ -2094,7 +2498,7 @@
                   model: slot.m,
                   messages: [{ role: "user", content: prompt }],
                   temperature: 0.7,
-                  max_tokens: 1500,
+                  max_tokens: 3000,
                 }),
               });
             } catch (e) {
@@ -2120,6 +2524,14 @@
               status = Number(json.error.code) || status;
 
             if (status === 429) {
+              // محدودیت روزانه روی کل کلید است، نه فقط یک مدل
+              const msg = JSON.stringify(
+                (json && json.error) || "",
+              ).toLowerCase();
+              if (msg.includes("per-day") || msg.includes("per day")) {
+                st.keyUntil = now + 30 * 60000;
+                continue;
+              }
               const ra = Number(res.headers.get("retry-after"));
               st.mu[slot.m] = now + (ra > 0 ? Math.min(ra, 120) * 1000 : 60000);
               continue;
@@ -2162,7 +2574,7 @@
 
         // ================= Quiz controller =================
         let quiz = null;
-        let phase = "idle"; // loading | answering | review | idle
+        let phase = "idle"; // loading | answering | review | learning | idle
 
         function startQuiz(mode) {
           mode = mode === "learn" ? "learn" : "test";
@@ -2199,7 +2611,7 @@
             current: null,
             timerId: null,
             deadline: 0,
-            total: QUESTION_TIME_MS,
+            total: timers.question,
           };
           $("q-label").textContent = mode === "learn" ? "مطلب" : "سوال";
           $("end-btn").textContent =
@@ -2295,7 +2707,7 @@
           if (!quiz || !quiz.active || phase !== "learning") return;
           phase = "answering";
           setView("question");
-          startTimer(QUESTION_TIME_MS, false);
+          startTimer(timers.question, false);
         }
 
         function renderLoading() {
@@ -2346,11 +2758,11 @@
             phase = "learning";
             renderLesson(q.lesson);
             setView("lesson");
-            startTimer(LESSON_TIME_MS, false);
+            startTimer(timers.lesson, false);
           } else {
             phase = "answering";
             setView("question");
-            startTimer(QUESTION_TIME_MS, false);
+            startTimer(timers.question, false);
           }
           pump(); // وقتی سوال فعلی نمایش داده می‌شود، سوال بعدی در حال طراحی است
         }
@@ -2457,7 +2869,7 @@
             /* ذخیره تاریخچه اختیاری است */
           });
 
-          startTimer(REVIEW_TIME_MS, true);
+          startTimer(timers.review, true);
         }
 
         function updateQuizHeader() {
@@ -2617,6 +3029,7 @@
         // ================= Settings modal =================
         function openSettings() {
           $("models-input").value = models.join("\n");
+          syncTimerInputs();
           renderSettingsLists();
           $("main-page").classList.add("blurred");
           $("settings-modal").classList.add("active");
@@ -2691,6 +3104,13 @@
 
           $("models-input").addEventListener("change", saveModelsFromInput);
           $("fetch-models").addEventListener("click", fetchFreeModels);
+
+          // ذخیره‌ی زمان‌بندی
+          ["timer-question", "timer-lesson", "timer-review"].forEach((id) => {
+            $(id).addEventListener("change", readTimerInputs);
+            $(id).addEventListener("blur", readTimerInputs);
+          });
+
           $("reset-stats").addEventListener("click", () => {
             if (!confirm("آمار و نمودار پاک شود؟")) return;
             userProgress = {
@@ -2717,6 +3137,7 @@
         // ================= Init =================
         async function init() {
           loadProgress();
+          loadTimers();
           loadSettings();
           db = await openDB();
           await loadResources();
@@ -2724,6 +3145,7 @@
           renderAll();
           keys.forEach(checkKey);
           loadBookList(false);
+          startMotivationRotator();
 
           if (
             "serviceWorker" in navigator &&
