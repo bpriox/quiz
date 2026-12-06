@@ -1,893 +1,1209 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fa" dir="rtl">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#05050A">
-    <link rel="manifest" href="manifest.webmanifest">
-    <link rel="icon" type="image/png" href="icons/icon-192.png">
-    <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#05050A" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" type="image/png" href="icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="icons/icon-192.png" />
     <title>محیط آزمون هوشمند | Cyberpunk UI</title>
     <style>
-        /* ================= Google Fonts ================= */
-        @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&display=swap');
+      /* ================= Google Fonts ================= */
+      @import url("https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&display=swap");
 
-        /* ================= CSS Variables ================= */
-        :root {
-            --bg-dark: #05050A;
-            --bg-grid: rgba(0, 243, 255, 0.03);
+      /* ================= CSS Variables ================= */
+      :root {
+        --bg-dark: #05050a;
+        --bg-grid: rgba(0, 243, 255, 0.03);
 
-            --glass-bg: rgba(15, 15, 30, 0.6);
-            --glass-border: rgba(255, 255, 255, 0.08);
+        --glass-bg: rgba(15, 15, 30, 0.6);
+        --glass-border: rgba(255, 255, 255, 0.08);
 
-            --neon-purple: #b026ff;
-            --neon-blue: #00f3ff;
-            --neon-pink: #ff00ff;
+        --neon-purple: #b026ff;
+        --neon-blue: #00f3ff;
+        --neon-pink: #ff00ff;
 
-            --text-main: #e2e8f0;
-            --text-muted: #94a3b8;
+        --text-main: #e2e8f0;
+        --text-muted: #94a3b8;
 
-            --correct-glow: #00ff66;
-            --wrong-glow: #ff003c;
-            --warn-glow: #ffb800;
+        --correct-glow: #00ff66;
+        --wrong-glow: #ff003c;
+        --warn-glow: #ffb800;
 
-            --font-main: 'Vazirmatn', Tahoma, sans-serif;
+        --font-main: "Vazirmatn", Tahoma, sans-serif;
+      }
+
+      /* ================= Reset & Base ================= */
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: var(--font-main);
+        user-select: none;
+      }
+
+      body {
+        background-color: var(--bg-dark);
+        color: var(--text-main);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        overflow-x: hidden;
+        background-image:
+          radial-gradient(
+            circle at 15% 50%,
+            rgba(176, 38, 255, 0.08),
+            transparent 25%
+          ),
+          radial-gradient(
+            circle at 85% 30%,
+            rgba(0, 243, 255, 0.08),
+            transparent 25%
+          ),
+          linear-gradient(var(--bg-grid) 1px, transparent 1px),
+          linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
+        background-size:
+          100% 100%,
+          100% 100%,
+          30px 30px,
+          30px 30px;
+      }
+
+      /* ================= Layout ================= */
+      #app-container {
+        width: 100%;
+        max-width: 650px;
+        padding: 20px;
+        position: relative;
+        z-index: 10;
+      }
+
+      /* ================= Glassmorphism Utilities ================= */
+      .glass-panel {
+        background: var(--glass-bg);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid var(--glass-border);
+        border-radius: 16px;
+        box-shadow:
+          0 10px 30px rgba(0, 0, 0, 0.5),
+          inset 0 0 20px rgba(255, 255, 255, 0.02);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .glass-panel::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 1px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          var(--neon-blue),
+          transparent
+        );
+        opacity: 0.5;
+      }
+
+      /* ================= Main Page ================= */
+      #main-page {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        transition:
+          filter 0.4s ease,
+          transform 0.4s ease;
+      }
+
+      #main-page.blurred {
+        filter: blur(10px) brightness(0.5);
+        pointer-events: none;
+        transform: scale(0.98);
+      }
+
+      /* Header */
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 0;
+        gap: 10px;
+      }
+
+      .motivation-text {
+        font-weight: 700;
+        font-size: 1.1rem;
+        text-shadow: 0 0 10px rgba(0, 243, 255, 0.5);
+        color: var(--neon-blue);
+        flex: 1;
+        text-align: center;
+      }
+
+      .profile-circle {
+        width: 60px;
+        height: 60px;
+        border: 2px solid var(--neon-purple);
+        border-radius: 50%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 1.5rem;
+        background: rgba(176, 38, 255, 0.1);
+        box-shadow:
+          0 0 15px rgba(176, 38, 255, 0.4),
+          inset 0 0 10px rgba(176, 38, 255, 0.2);
+        position: relative;
+        flex-shrink: 0;
+      }
+
+      .profile-circle::after {
+        content: "";
+        position: absolute;
+        inset: -5px;
+        border-radius: 50%;
+        border: 1px dashed var(--neon-pink);
+        animation: spin 10s linear infinite;
+      }
+
+      .gear-btn {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        border: 1px solid rgba(0, 243, 255, 0.4);
+        background: rgba(0, 243, 255, 0.06);
+        color: var(--neon-blue);
+        font-size: 1.4rem;
+        cursor: pointer;
+        flex-shrink: 0;
+        box-shadow: 0 0 12px rgba(0, 243, 255, 0.2);
+        transition: all 0.2s;
+      }
+
+      .gear-btn:hover {
+        box-shadow: 0 0 20px rgba(0, 243, 255, 0.5);
+        transform: rotate(30deg);
+      }
+
+      /* Performance Card */
+      .performance-card {
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+      }
+
+      .avatar-badge {
+        width: 70px;
+        height: 70px;
+        border: 2px solid var(--neon-blue);
+        border-radius: 12px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-weight: 900;
+        font-size: 1.6rem;
+        color: var(--neon-blue);
+        box-shadow: 0 0 15px rgba(0, 243, 255, 0.3);
+        background: rgba(0, 243, 255, 0.05);
+        flex-shrink: 0;
+        direction: ltr;
+      }
+
+      .performance-info {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .performance-title {
+        font-weight: 700;
+        font-size: 1.1rem;
+        display: flex;
+        justify-content: space-between;
+      }
+
+      .performance-title span {
+        color: var(--neon-pink);
+        text-shadow: 0 0 8px var(--neon-pink);
+      }
+
+      .chart-container {
+        width: 100%;
+        height: 50px;
+        position: relative;
+      }
+
+      .chart-container svg path {
+        filter: drop-shadow(0 0 5px var(--neon-purple));
+      }
+
+      /* Start Button */
+      .start-btn {
+        width: 100%;
+        padding: 20px;
+        border: 1px solid var(--neon-pink);
+        border-radius: 16px;
+        background: rgba(255, 0, 255, 0.1);
+        color: #fff;
+        font-size: 1.5rem;
+        font-weight: 900;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 15px;
+        transition: all 0.3s ease;
+        box-shadow:
+          0 0 20px rgba(255, 0, 255, 0.2),
+          inset 0 0 20px rgba(255, 0, 255, 0.1);
+        text-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .start-btn::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.2),
+          transparent
+        );
+        transition: left 0.5s ease;
+      }
+
+      .start-btn:hover {
+        background: rgba(255, 0, 255, 0.2);
+        box-shadow:
+          0 0 30px rgba(255, 0, 255, 0.6),
+          inset 0 0 20px rgba(255, 0, 255, 0.3);
+        transform: translateY(-2px);
+      }
+
+      .start-btn:hover::before {
+        left: 100%;
+      }
+
+      .play-icon {
+        font-size: 1.8rem;
+        color: var(--neon-pink);
+        filter: drop-shadow(0 0 5px var(--neon-pink));
+      }
+
+      /* Panels */
+      .panels-container {
+        display: flex;
+        gap: 20px;
+      }
+
+      .panel {
+        flex: 1;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        min-height: 150px;
+      }
+
+      .panel-title {
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--neon-blue);
+        border-bottom: 1px solid rgba(0, 243, 255, 0.2);
+        padding-bottom: 10px;
+        text-align: center;
+        text-shadow: 0 0 5px rgba(0, 243, 255, 0.5);
+      }
+
+      .panel-content {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        line-height: 1.8;
+        text-align: right;
+        word-break: break-word;
+      }
+
+      .api-item {
+        margin-bottom: 5px;
+        color: var(--text-main);
+        font-weight: 700;
+      }
+
+      .status-online {
+        color: var(--correct-glow);
+        text-shadow: 0 0 5px var(--correct-glow);
+      }
+      .status-bad {
+        color: var(--wrong-glow);
+        text-shadow: 0 0 5px var(--wrong-glow);
+      }
+      .status-warn {
+        color: var(--warn-glow);
+      }
+      .status-idle {
+        color: var(--text-muted);
+      }
+
+      /* ================= Modals (Quiz / Settings / Summary) ================= */
+      #quiz-modal,
+      #settings-modal,
+      #summary-modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background-color: rgba(5, 5, 10, 0.8);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+        padding: 20px;
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        overflow-y: auto;
+      }
+
+      #quiz-modal.active,
+      #settings-modal.active,
+      #summary-modal.active {
+        display: flex;
+      }
+
+      .quiz-card {
+        width: 100%;
+        max-width: 650px;
+        padding: 30px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        border: 1px solid rgba(0, 243, 255, 0.3);
+        box-shadow:
+          0 0 40px rgba(0, 243, 255, 0.1),
+          inset 0 0 30px rgba(0, 243, 255, 0.05);
+        margin: auto;
+      }
+
+      @keyframes slideUp {
+        from {
+          transform: translateY(40px);
+          opacity: 0;
         }
-
-        /* ================= Reset & Base ================= */
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: var(--font-main);
-            user-select: none;
+        to {
+          transform: translateY(0);
+          opacity: 1;
         }
+      }
 
-        body {
-            background-color: var(--bg-dark);
-            color: var(--text-main);
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            overflow-x: hidden;
-            background-image:
-                radial-gradient(circle at 15% 50%, rgba(176, 38, 255, 0.08), transparent 25%),
-                radial-gradient(circle at 85% 30%, rgba(0, 243, 255, 0.08), transparent 25%),
-                linear-gradient(var(--bg-grid) 1px, transparent 1px),
-                linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
-            background-size: 100% 100%, 100% 100%, 30px 30px, 30px 30px;
+      .quiz-header {
+        display: flex;
+        justify-content: space-between;
+        font-weight: 700;
+        font-size: 0.9rem;
+        color: var(--text-muted);
+      }
+
+      .quiz-header span:first-child {
+        color: var(--neon-blue);
+      }
+      .quiz-header span:last-child {
+        color: var(--neon-purple);
+      }
+      #quiz-grade {
+        color: var(--neon-pink);
+        text-shadow: 0 0 6px var(--neon-pink);
+        direction: ltr;
+        unicode-bidi: plaintext;
+      }
+
+      /* Timer */
+      .timer-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .timer-wrap {
+        flex: 1;
+        height: 8px;
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 8px;
+        overflow: hidden;
+      }
+
+      .timer-bar {
+        height: 100%;
+        width: 100%;
+        background: linear-gradient(
+          90deg,
+          var(--neon-blue),
+          var(--neon-purple)
+        );
+        box-shadow: 0 0 10px var(--neon-blue);
+        border-radius: 8px;
+      }
+
+      .timer-bar.low {
+        background: linear-gradient(90deg, var(--neon-pink), var(--wrong-glow));
+        box-shadow: 0 0 10px var(--wrong-glow);
+      }
+      .timer-bar.review {
+        background: linear-gradient(
+          90deg,
+          var(--neon-purple),
+          var(--neon-pink)
+        );
+        box-shadow: 0 0 10px var(--neon-purple);
+      }
+
+      #timer-text {
+        min-width: 70px;
+        text-align: left;
+        font-weight: 900;
+        color: var(--neon-blue);
+        font-size: 0.9rem;
+      }
+
+      .question-box {
+        background: rgba(0, 243, 255, 0.05);
+        border: 1px solid rgba(0, 243, 255, 0.3);
+        padding: 30px 20px;
+        text-align: center;
+        font-weight: 900;
+        font-size: 1.2rem;
+        border-radius: 12px;
+        color: #fff;
+        box-shadow: inset 0 0 20px rgba(0, 243, 255, 0.1);
+        position: relative;
+        line-height: 1.9;
+        white-space: pre-line;
+      }
+
+      .question-box.loading {
+        color: var(--text-muted);
+        font-size: 1rem;
+        animation: pulse 1.6s ease-in-out infinite;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
         }
-
-        /* ================= Layout ================= */
-        #app-container {
-            width: 100%;
-            max-width: 650px;
-            padding: 20px;
-            position: relative;
-            z-index: 10;
+        50% {
+          opacity: 0.55;
         }
+      }
 
-        /* ================= Glassmorphism Utilities ================= */
-        .glass-panel {
-            background: var(--glass-bg);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid var(--glass-border);
-            border-radius: 16px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), inset 0 0 20px rgba(255, 255, 255, 0.02);
-            position: relative;
-            overflow: hidden;
+      .question-box::before,
+      .question-box::after {
+        content: "";
+        position: absolute;
+        width: 15px;
+        height: 15px;
+        border: 2px solid var(--neon-blue);
+      }
+      .question-box::before {
+        top: -1px;
+        left: -1px;
+        border-right: none;
+        border-bottom: none;
+      }
+      .question-box::after {
+        bottom: -1px;
+        right: -1px;
+        border-left: none;
+        border-top: none;
+      }
+
+      .divider {
+        height: 1px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.2),
+          transparent
+        );
+        width: 100%;
+        margin: 5px 0;
+      }
+
+      .options-container {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      .option-label {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+
+      .radio-circle {
+        width: 24px;
+        height: 24px;
+        border: 2px solid var(--text-muted);
+        border-radius: 50%;
+        flex-shrink: 0;
+        background-color: transparent;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        transition: all 0.2s;
+      }
+
+      .radio-circle::after {
+        content: "";
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background-color: transparent;
+        transition: all 0.2s;
+      }
+
+      .option-text {
+        flex: 1;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        padding: 15px;
+        border-radius: 10px;
+        font-weight: 700;
+        transition: all 0.2s ease;
+        color: var(--text-main);
+        line-height: 1.7;
+      }
+
+      .option-label:hover .option-text {
+        background: rgba(176, 38, 255, 0.1);
+        border-color: rgba(176, 38, 255, 0.5);
+        box-shadow: 0 0 15px rgba(176, 38, 255, 0.2);
+      }
+
+      .option-label:hover .radio-circle {
+        border-color: var(--neon-purple);
+      }
+
+      .option-label.selected .radio-circle {
+        border-color: var(--neon-blue);
+        box-shadow: 0 0 10px var(--neon-blue);
+      }
+      .option-label.selected .radio-circle::after {
+        background-color: var(--neon-blue);
+        box-shadow: 0 0 10px var(--neon-blue);
+      }
+      .option-label.selected .option-text {
+        background: rgba(0, 243, 255, 0.1);
+        border-color: var(--neon-blue);
+      }
+
+      .option-label.correct .option-text {
+        background: rgba(0, 255, 102, 0.1) !important;
+        border-color: var(--correct-glow) !important;
+        color: #fff;
+        box-shadow:
+          0 0 20px rgba(0, 255, 102, 0.3),
+          inset 0 0 10px rgba(0, 255, 102, 0.1);
+      }
+      .option-label.correct .radio-circle {
+        border-color: var(--correct-glow) !important;
+        box-shadow: 0 0 10px var(--correct-glow);
+      }
+      .option-label.correct .radio-circle::after {
+        background-color: var(--correct-glow) !important;
+        box-shadow: 0 0 10px var(--correct-glow);
+      }
+
+      .option-label.wrong .option-text {
+        background: rgba(255, 0, 60, 0.1) !important;
+        border-color: var(--wrong-glow) !important;
+        color: #fff;
+        box-shadow:
+          0 0 20px rgba(255, 0, 60, 0.3),
+          inset 0 0 10px rgba(255, 0, 60, 0.1);
+      }
+      .option-label.wrong .radio-circle {
+        border-color: var(--wrong-glow) !important;
+        box-shadow: 0 0 10px var(--wrong-glow);
+      }
+      .option-label.wrong .radio-circle::after {
+        background-color: var(--wrong-glow) !important;
+        box-shadow: 0 0 10px var(--wrong-glow);
+      }
+
+      .option-label.disabled {
+        pointer-events: none;
+        opacity: 0.85;
+      }
+
+      .explanation-box {
+        display: none;
+        background: rgba(176, 38, 255, 0.05);
+        border: 1px dashed rgba(176, 38, 255, 0.4);
+        padding: 20px;
+        border-radius: 12px;
+        font-size: 0.9rem;
+        line-height: 1.9;
+        color: var(--text-main);
+        animation: fadeIn 0.4s ease;
+        white-space: pre-line;
+      }
+
+      .explanation-box.show {
+        display: block;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(-10px);
         }
-
-        .glass-panel::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 1px;
-            background: linear-gradient(90deg, transparent, var(--neon-blue), transparent);
-            opacity: 0.5;
+        to {
+          opacity: 1;
+          transform: translateY(0);
         }
+      }
 
-        /* ================= Main Page ================= */
-        #main-page {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-            transition: filter 0.4s ease, transform 0.4s ease;
+      /* Generic buttons */
+      .btn {
+        padding: 12px 18px;
+        border-radius: 10px;
+        border: 1px solid rgba(0, 243, 255, 0.5);
+        background: rgba(0, 243, 255, 0.08);
+        color: #fff;
+        font-weight: 700;
+        font-size: 0.95rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+      .btn:hover {
+        box-shadow: 0 0 15px rgba(0, 243, 255, 0.4);
+        transform: translateY(-1px);
+      }
+      .btn:disabled {
+        opacity: 0.5;
+        pointer-events: none;
+      }
+      .btn.pink {
+        border-color: rgba(255, 0, 255, 0.6);
+        background: rgba(255, 0, 255, 0.1);
+      }
+      .btn.pink:hover {
+        box-shadow: 0 0 15px rgba(255, 0, 255, 0.45);
+      }
+      .btn.danger {
+        border-color: rgba(255, 0, 60, 0.6);
+        background: rgba(255, 0, 60, 0.1);
+      }
+      .btn.danger:hover {
+        box-shadow: 0 0 15px rgba(255, 0, 60, 0.45);
+      }
+      .btn.small {
+        padding: 6px 12px;
+        font-size: 0.8rem;
+      }
+      .btn.full {
+        width: 100%;
+      }
+
+      /* ================= Settings ================= */
+      .settings-card {
+        gap: 18px;
+      }
+
+      .settings-title {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-weight: 900;
+        font-size: 1.2rem;
+        color: var(--neon-blue);
+        text-shadow: 0 0 8px rgba(0, 243, 255, 0.5);
+      }
+
+      .section {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      }
+      .section:last-of-type {
+        border-bottom: none;
+      }
+
+      .section h3 {
+        font-size: 1rem;
+        color: var(--neon-pink);
+      }
+      .section p.hint {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        line-height: 1.8;
+      }
+
+      .row {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+
+      .input,
+      .textarea {
+        width: 100%;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 10px;
+        padding: 12px;
+        color: var(--text-main);
+        font-size: 0.85rem;
+        direction: ltr;
+        text-align: left;
+        user-select: text;
+        outline: none;
+      }
+      .input:focus,
+      .textarea:focus {
+        border-color: var(--neon-blue);
+        box-shadow: 0 0 10px rgba(0, 243, 255, 0.3);
+      }
+      .textarea {
+        min-height: 120px;
+        resize: vertical;
+        line-height: 1.7;
+      }
+
+      .list-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 10px;
+        font-size: 0.85rem;
+      }
+      .list-item .name {
+        word-break: break-all;
+        flex: 1;
+      }
+      .list-item .meta {
+        color: var(--text-muted);
+        font-size: 0.75rem;
+        white-space: nowrap;
+      }
+      .ltr {
+        direction: ltr;
+        unicode-bidi: plaintext;
+      }
+
+      .summary-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .summary-cell {
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        padding: 14px;
+        text-align: center;
+        font-size: 0.85rem;
+        color: var(--text-muted);
+      }
+      .summary-cell b {
+        display: block;
+        font-size: 1.6rem;
+        color: #fff;
+        margin-top: 4px;
+      }
+      .big-grade {
+        text-align: center;
+        font-size: 3.5rem;
+        font-weight: 900;
+        color: var(--neon-pink);
+        text-shadow: 0 0 20px var(--neon-pink);
+        direction: ltr;
+      }
+
+      /* Toast */
+      #toast {
+        position: fixed;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%) translateY(20px);
+        background: rgba(15, 15, 30, 0.95);
+        border: 1px solid var(--neon-purple);
+        box-shadow: 0 0 20px rgba(176, 38, 255, 0.4);
+        color: #fff;
+        padding: 12px 20px;
+        border-radius: 12px;
+        font-size: 0.9rem;
+        z-index: 3000;
+        opacity: 0;
+        pointer-events: none;
+        transition: all 0.3s ease;
+        max-width: 90vw;
+        text-align: center;
+      }
+      #toast.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+
+      @keyframes spin {
+        100% {
+          transform: rotate(360deg);
         }
+      }
 
-        #main-page.blurred {
-            filter: blur(10px) brightness(0.5);
-            pointer-events: none;
-            transform: scale(0.98);
-        }
-
-        /* Header */
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 10px 0;
-            gap: 10px;
-        }
-
-        .motivation-text {
-            font-weight: 700;
-            font-size: 1.1rem;
-            text-shadow: 0 0 10px rgba(0, 243, 255, 0.5);
-            color: var(--neon-blue);
-            flex: 1;
-            text-align: center;
-        }
-
-        .profile-circle {
-            width: 60px;
-            height: 60px;
-            border: 2px solid var(--neon-purple);
-            border-radius: 50%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-size: 1.5rem;
-            background: rgba(176, 38, 255, 0.1);
-            box-shadow: 0 0 15px rgba(176, 38, 255, 0.4), inset 0 0 10px rgba(176, 38, 255, 0.2);
-            position: relative;
-            flex-shrink: 0;
-        }
-
-        .profile-circle::after {
-            content: '';
-            position: absolute;
-            inset: -5px;
-            border-radius: 50%;
-            border: 1px dashed var(--neon-pink);
-            animation: spin 10s linear infinite;
-        }
-
-        .gear-btn {
-            width: 48px;
-            height: 48px;
-            border-radius: 12px;
-            border: 1px solid rgba(0, 243, 255, 0.4);
-            background: rgba(0, 243, 255, 0.06);
-            color: var(--neon-blue);
-            font-size: 1.4rem;
-            cursor: pointer;
-            flex-shrink: 0;
-            box-shadow: 0 0 12px rgba(0, 243, 255, 0.2);
-            transition: all 0.2s;
-        }
-
-        .gear-btn:hover {
-            box-shadow: 0 0 20px rgba(0, 243, 255, 0.5);
-            transform: rotate(30deg);
-        }
-
-        /* Performance Card */
-        .performance-card {
-            padding: 20px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 20px;
-        }
-
-        .avatar-badge {
-            width: 70px;
-            height: 70px;
-            border: 2px solid var(--neon-blue);
-            border-radius: 12px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-weight: 900;
-            font-size: 1.6rem;
-            color: var(--neon-blue);
-            box-shadow: 0 0 15px rgba(0, 243, 255, 0.3);
-            background: rgba(0, 243, 255, 0.05);
-            flex-shrink: 0;
-            direction: ltr;
-        }
-
-        .performance-info {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .performance-title {
-            font-weight: 700;
-            font-size: 1.1rem;
-            display: flex;
-            justify-content: space-between;
-        }
-
-        .performance-title span {
-            color: var(--neon-pink);
-            text-shadow: 0 0 8px var(--neon-pink);
-        }
-
-        .chart-container {
-            width: 100%;
-            height: 50px;
-            position: relative;
-        }
-
-        .chart-container svg path {
-            filter: drop-shadow(0 0 5px var(--neon-purple));
-        }
-
-        /* Start Button */
-        .start-btn {
-            width: 100%;
-            padding: 20px;
-            border: 1px solid var(--neon-pink);
-            border-radius: 16px;
-            background: rgba(255, 0, 255, 0.1);
-            color: #fff;
-            font-size: 1.5rem;
-            font-weight: 900;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 15px;
-            transition: all 0.3s ease;
-            box-shadow: 0 0 20px rgba(255, 0, 255, 0.2), inset 0 0 20px rgba(255, 0, 255, 0.1);
-            text-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .start-btn::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
-            transition: left 0.5s ease;
-        }
-
-        .start-btn:hover {
-            background: rgba(255, 0, 255, 0.2);
-            box-shadow: 0 0 30px rgba(255, 0, 255, 0.6), inset 0 0 20px rgba(255, 0, 255, 0.3);
-            transform: translateY(-2px);
-        }
-
-        .start-btn:hover::before {
-            left: 100%;
-        }
-
-        .play-icon {
-            font-size: 1.8rem;
-            color: var(--neon-pink);
-            filter: drop-shadow(0 0 5px var(--neon-pink));
-        }
-
-        /* Panels */
+      /* ================= Responsive ================= */
+      @media (max-width: 480px) {
         .panels-container {
-            display: flex;
-            gap: 20px;
+          flex-direction: column;
         }
-
-        .panel {
-            flex: 1;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            min-height: 150px;
+        .start-btn {
+          font-size: 1.2rem;
+          padding: 15px;
         }
-
-        .panel-title {
-            font-size: 1rem;
-            font-weight: 700;
-            color: var(--neon-blue);
-            border-bottom: 1px solid rgba(0, 243, 255, 0.2);
-            padding-bottom: 10px;
-            text-align: center;
-            text-shadow: 0 0 5px rgba(0, 243, 255, 0.5);
-        }
-
-        .panel-content {
-            font-size: 0.85rem;
-            color: var(--text-muted);
-            line-height: 1.8;
-            text-align: right;
-            word-break: break-word;
-        }
-
-        .api-item {
-            margin-bottom: 5px;
-            color: var(--text-main);
-            font-weight: 700;
-        }
-
-        .status-online { color: var(--correct-glow); text-shadow: 0 0 5px var(--correct-glow); }
-        .status-bad { color: var(--wrong-glow); text-shadow: 0 0 5px var(--wrong-glow); }
-        .status-warn { color: var(--warn-glow); }
-        .status-idle { color: var(--text-muted); }
-
-        /* ================= Modals (Quiz / Settings / Summary) ================= */
-        #quiz-modal, #settings-modal, #summary-modal {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            background-color: rgba(5, 5, 10, 0.8);
-            display: none;
-            justify-content: center;
-            align-items: center;
-            z-index: 1000;
-            padding: 20px;
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            overflow-y: auto;
-        }
-
-        #quiz-modal.active, #settings-modal.active, #summary-modal.active {
-            display: flex;
-        }
-
-        .quiz-card {
-            width: 100%;
-            max-width: 650px;
-            padding: 30px;
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-            animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-            border: 1px solid rgba(0, 243, 255, 0.3);
-            box-shadow: 0 0 40px rgba(0, 243, 255, 0.1), inset 0 0 30px rgba(0, 243, 255, 0.05);
-            margin: auto;
-        }
-
-        @keyframes slideUp {
-            from { transform: translateY(40px); opacity: 0; }
-            to { transform: translateY(0); opacity: 1; }
-        }
-
-        .quiz-header {
-            display: flex;
-            justify-content: space-between;
-            font-weight: 700;
-            font-size: 0.9rem;
-            color: var(--text-muted);
-        }
-
-        .quiz-header span:first-child { color: var(--neon-blue); }
-        .quiz-header span:last-child { color: var(--neon-purple); }
-        #quiz-grade { color: var(--neon-pink); text-shadow: 0 0 6px var(--neon-pink); direction: ltr; unicode-bidi: plaintext; }
-
-        /* Timer */
-        .timer-row {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .timer-wrap {
-            flex: 1;
-            height: 8px;
-            background: rgba(255, 255, 255, 0.08);
-            border-radius: 8px;
-            overflow: hidden;
-        }
-
-        .timer-bar {
-            height: 100%;
-            width: 100%;
-            background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple));
-            box-shadow: 0 0 10px var(--neon-blue);
-            border-radius: 8px;
-        }
-
-        .timer-bar.low { background: linear-gradient(90deg, var(--neon-pink), var(--wrong-glow)); box-shadow: 0 0 10px var(--wrong-glow); }
-        .timer-bar.review { background: linear-gradient(90deg, var(--neon-purple), var(--neon-pink)); box-shadow: 0 0 10px var(--neon-purple); }
-
-        #timer-text {
-            min-width: 70px;
-            text-align: left;
-            font-weight: 900;
-            color: var(--neon-blue);
-            font-size: 0.9rem;
-        }
-
-        .question-box {
-            background: rgba(0, 243, 255, 0.05);
-            border: 1px solid rgba(0, 243, 255, 0.3);
-            padding: 30px 20px;
-            text-align: center;
-            font-weight: 900;
-            font-size: 1.2rem;
-            border-radius: 12px;
-            color: #fff;
-            box-shadow: inset 0 0 20px rgba(0, 243, 255, 0.1);
-            position: relative;
-            line-height: 1.9;
-            white-space: pre-line;
-        }
-
-        .question-box.loading { color: var(--text-muted); font-size: 1rem; animation: pulse 1.6s ease-in-out infinite; }
-
-        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
-
-        .question-box::before, .question-box::after {
-            content: '';
-            position: absolute;
-            width: 15px;
-            height: 15px;
-            border: 2px solid var(--neon-blue);
-        }
-        .question-box::before { top: -1px; left: -1px; border-right: none; border-bottom: none; }
-        .question-box::after { bottom: -1px; right: -1px; border-left: none; border-top: none; }
-
-        .divider {
-            height: 1px;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
-            width: 100%;
-            margin: 5px 0;
-        }
-
-        .options-container {
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-        }
-
-        .option-label {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-
-        .radio-circle {
-            width: 24px;
-            height: 24px;
-            border: 2px solid var(--text-muted);
-            border-radius: 50%;
-            flex-shrink: 0;
-            background-color: transparent;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            transition: all 0.2s;
-        }
-
-        .radio-circle::after {
-            content: '';
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            background-color: transparent;
-            transition: all 0.2s;
-        }
-
         .option-text {
-            flex: 1;
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            padding: 15px;
-            border-radius: 10px;
-            font-weight: 700;
-            transition: all 0.2s ease;
-            color: var(--text-main);
-            line-height: 1.7;
+          font-size: 0.9rem;
+          padding: 12px;
         }
-
-        .option-label:hover .option-text {
-            background: rgba(176, 38, 255, 0.1);
-            border-color: rgba(176, 38, 255, 0.5);
-            box-shadow: 0 0 15px rgba(176, 38, 255, 0.2);
+        .quiz-card {
+          padding: 20px;
         }
-
-        .option-label:hover .radio-circle { border-color: var(--neon-purple); }
-
-        .option-label.selected .radio-circle { border-color: var(--neon-blue); box-shadow: 0 0 10px var(--neon-blue); }
-        .option-label.selected .radio-circle::after { background-color: var(--neon-blue); box-shadow: 0 0 10px var(--neon-blue); }
-        .option-label.selected .option-text { background: rgba(0, 243, 255, 0.1); border-color: var(--neon-blue); }
-
-        .option-label.correct .option-text {
-            background: rgba(0, 255, 102, 0.1) !important;
-            border-color: var(--correct-glow) !important;
-            color: #fff;
-            box-shadow: 0 0 20px rgba(0, 255, 102, 0.3), inset 0 0 10px rgba(0, 255, 102, 0.1);
+        .question-box {
+          padding: 20px 15px;
+          font-size: 1rem;
         }
-        .option-label.correct .radio-circle { border-color: var(--correct-glow) !important; box-shadow: 0 0 10px var(--correct-glow); }
-        .option-label.correct .radio-circle::after { background-color: var(--correct-glow) !important; box-shadow: 0 0 10px var(--correct-glow); }
-
-        .option-label.wrong .option-text {
-            background: rgba(255, 0, 60, 0.1) !important;
-            border-color: var(--wrong-glow) !important;
-            color: #fff;
-            box-shadow: 0 0 20px rgba(255, 0, 60, 0.3), inset 0 0 10px rgba(255, 0, 60, 0.1);
+        .motivation-text {
+          font-size: 0.9rem;
         }
-        .option-label.wrong .radio-circle { border-color: var(--wrong-glow) !important; box-shadow: 0 0 10px var(--wrong-glow); }
-        .option-label.wrong .radio-circle::after { background-color: var(--wrong-glow) !important; box-shadow: 0 0 10px var(--wrong-glow); }
-
-        .option-label.disabled { pointer-events: none; opacity: 0.85; }
-
-        .explanation-box {
-            display: none;
-            background: rgba(176, 38, 255, 0.05);
-            border: 1px dashed rgba(176, 38, 255, 0.4);
-            padding: 20px;
-            border-radius: 12px;
-            font-size: 0.9rem;
-            line-height: 1.9;
-            color: var(--text-main);
-            animation: fadeIn 0.4s ease;
-            white-space: pre-line;
-        }
-
-        .explanation-box.show { display: block; }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(-10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        /* Generic buttons */
-        .btn {
-            padding: 12px 18px;
-            border-radius: 10px;
-            border: 1px solid rgba(0, 243, 255, 0.5);
-            background: rgba(0, 243, 255, 0.08);
-            color: #fff;
-            font-weight: 700;
-            font-size: 0.95rem;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-        .btn:hover { box-shadow: 0 0 15px rgba(0, 243, 255, 0.4); transform: translateY(-1px); }
-        .btn:disabled { opacity: 0.5; pointer-events: none; }
-        .btn.pink { border-color: rgba(255, 0, 255, 0.6); background: rgba(255, 0, 255, 0.1); }
-        .btn.pink:hover { box-shadow: 0 0 15px rgba(255, 0, 255, 0.45); }
-        .btn.danger { border-color: rgba(255, 0, 60, 0.6); background: rgba(255, 0, 60, 0.1); }
-        .btn.danger:hover { box-shadow: 0 0 15px rgba(255, 0, 60, 0.45); }
-        .btn.small { padding: 6px 12px; font-size: 0.8rem; }
-        .btn.full { width: 100%; }
-
-        /* ================= Settings ================= */
-        .settings-card { gap: 18px; }
-
-        .settings-title {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-weight: 900;
-            font-size: 1.2rem;
-            color: var(--neon-blue);
-            text-shadow: 0 0 8px rgba(0, 243, 255, 0.5);
-        }
-
-        .section {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            padding-bottom: 14px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-        }
-        .section:last-of-type { border-bottom: none; }
-
-        .section h3 { font-size: 1rem; color: var(--neon-pink); }
-        .section p.hint { font-size: 0.8rem; color: var(--text-muted); line-height: 1.8; }
-
-        .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-
-        .input, .textarea {
-            width: 100%;
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            border-radius: 10px;
-            padding: 12px;
-            color: var(--text-main);
-            font-size: 0.85rem;
-            direction: ltr;
-            text-align: left;
-            user-select: text;
-            outline: none;
-        }
-        .input:focus, .textarea:focus { border-color: var(--neon-blue); box-shadow: 0 0 10px rgba(0, 243, 255, 0.3); }
-        .textarea { min-height: 120px; resize: vertical; line-height: 1.7; }
-
-        .list-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-            padding: 10px 12px;
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 10px;
-            font-size: 0.85rem;
-        }
-        .list-item .name { word-break: break-all; flex: 1; }
-        .list-item .meta { color: var(--text-muted); font-size: 0.75rem; white-space: nowrap; }
-        .ltr { direction: ltr; unicode-bidi: plaintext; }
-
-        .summary-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-        }
-        .summary-cell {
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 12px;
-            padding: 14px;
-            text-align: center;
-            font-size: 0.85rem;
-            color: var(--text-muted);
-        }
-        .summary-cell b { display: block; font-size: 1.6rem; color: #fff; margin-top: 4px; }
-        .big-grade {
-            text-align: center;
-            font-size: 3.5rem;
-            font-weight: 900;
-            color: var(--neon-pink);
-            text-shadow: 0 0 20px var(--neon-pink);
-            direction: ltr;
-        }
-
-        /* Toast */
-        #toast {
-            position: fixed;
-            bottom: 24px;
-            left: 50%;
-            transform: translateX(-50%) translateY(20px);
-            background: rgba(15, 15, 30, 0.95);
-            border: 1px solid var(--neon-purple);
-            box-shadow: 0 0 20px rgba(176, 38, 255, 0.4);
-            color: #fff;
-            padding: 12px 20px;
-            border-radius: 12px;
-            font-size: 0.9rem;
-            z-index: 3000;
-            opacity: 0;
-            pointer-events: none;
-            transition: all 0.3s ease;
-            max-width: 90vw;
-            text-align: center;
-        }
-        #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-        @keyframes spin { 100% { transform: rotate(360deg); } }
-
-        /* ================= Responsive ================= */
-        @media (max-width: 480px) {
-            .panels-container { flex-direction: column; }
-            .start-btn { font-size: 1.2rem; padding: 15px; }
-            .option-text { font-size: 0.9rem; padding: 12px; }
-            .quiz-card { padding: 20px; }
-            .question-box { padding: 20px 15px; font-size: 1rem; }
-            .motivation-text { font-size: 0.9rem; }
-        }
+      }
     </style>
-</head>
-<body>
-
+  </head>
+  <body>
     <div id="app-container">
+      <!-- ================= MAIN PAGE ================= -->
+      <div id="main-page">
+        <div class="header">
+          <div class="profile-circle">👤</div>
+          <div class="motivation-text">تو از پسش برمیای... ادامه بده</div>
+          <button class="gear-btn" id="open-settings" title="تنظیمات">⚙</button>
+        </div>
 
-        <!-- ================= MAIN PAGE ================= -->
-        <div id="main-page">
-            <div class="header">
-                <div class="profile-circle">👤</div>
-                <div class="motivation-text">تو از پسش برمیای... ادامه بده</div>
-                <button class="gear-btn" id="open-settings" title="تنظیمات">⚙</button>
+        <div class="performance-card glass-panel">
+          <div class="avatar-badge" id="overall-grade">--</div>
+          <div class="performance-info">
+            <div class="performance-title">
+              عملکرد کلی: <span><span id="overall-progress">0</span>%</span>
             </div>
-
-            <div class="performance-card glass-panel">
-                <div class="avatar-badge" id="overall-grade">--</div>
-                <div class="performance-info">
-                    <div class="performance-title">عملکرد کلی: <span><span id="overall-progress">0</span>%</span></div>
-                    <div class="chart-container">
-                        <svg viewBox="0 0 100 30" preserveAspectRatio="none" style="width:100%; height:100%;">
-                            <defs>
-                                <linearGradient id="neonGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                                    <stop offset="0%" stop-color="#00f3ff" />
-                                    <stop offset="100%" stop-color="#b026ff" />
-                                </linearGradient>
-                            </defs>
-                            <path id="performance-chart-line" d="M 0 25 L 100 25"
-                                  fill="none" stroke="url(#neonGradient)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>
-                    </div>
-                </div>
+            <div class="chart-container">
+              <svg
+                viewBox="0 0 100 30"
+                preserveAspectRatio="none"
+                style="width: 100%; height: 100%"
+              >
+                <defs>
+                  <linearGradient
+                    id="neonGradient"
+                    x1="0%"
+                    y1="0%"
+                    x2="100%"
+                    y2="0%"
+                  >
+                    <stop offset="0%" stop-color="#00f3ff" />
+                    <stop offset="100%" stop-color="#b026ff" />
+                  </linearGradient>
+                </defs>
+                <path
+                  id="performance-chart-line"
+                  d="M 0 25 L 100 25"
+                  fill="none"
+                  stroke="url(#neonGradient)"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
             </div>
+          </div>
+        </div>
 
-            <button class="start-btn" id="start-btn">
-                <span class="play-icon">▶</span>
-                شروع تست
+        <button class="start-btn" id="start-btn">
+          <span class="play-icon">▶</span>
+          شروع تست
+        </button>
+
+        <div class="panels-container">
+          <div class="panel glass-panel">
+            <div class="panel-title">منابع بارگذاری شده</div>
+            <div class="panel-content" id="resources-panel">
+              <strong>تعداد: <span id="resources-count">0</span></strong
+              ><br />
+              <span id="resources-names"></span><br /><span
+                id="res-status"
+                class="status-warn"
+                style="font-size: 0.75rem"
+              ></span>
+            </div>
+          </div>
+
+          <div class="panel glass-panel">
+            <div class="panel-title">AI های در دسترس</div>
+            <div class="panel-content" id="api-panel"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= QUIZ MODAL ================= -->
+      <div id="quiz-modal">
+        <div class="quiz-card glass-panel">
+          <div class="quiz-header">
+            <span>سوال <span id="current-q-num">1</span></span>
+            <span id="quiz-grade">نمره: --</span>
+            <span id="quiz-score">امتیاز: 0</span>
+          </div>
+
+          <div class="timer-row">
+            <div class="timer-wrap">
+              <div class="timer-bar" id="timer-bar"></div>
+            </div>
+            <div id="timer-text">30</div>
+          </div>
+
+          <div class="question-box" id="question-text">...</div>
+
+          <div class="divider"></div>
+
+          <div class="options-container" id="options-container"></div>
+
+          <div class="explanation-box" id="explanation-box"></div>
+
+          <button class="btn danger full" id="end-btn">پایان آزمون</button>
+        </div>
+      </div>
+
+      <!-- ================= SETTINGS MODAL ================= -->
+      <div id="settings-modal">
+        <div class="quiz-card glass-panel settings-card">
+          <div class="settings-title">
+            <span>تنظیمات</span>
+            <button class="btn small" id="close-settings">بستن ✕</button>
+          </div>
+
+          <div class="section">
+            <h3>۱) منابع (PDF یا txt داخل پروژه)</h3>
+            <p class="hint">
+              فایل‌های PDF و txt از پوشه resources پروژه (طبق
+              resources/list.txt) خوانده می‌شوند. متن هر فایل یک‌بار ذخیره
+              می‌شود. بخش‌های خراب یا بی‌معنی متن خودکار کنار گذاشته می‌شوند.
+            </p>
+
+            <button class="btn pink full" id="reload-res">
+              بازخوانی منابع از پروژه
             </button>
+            <div
+              id="resources-list"
+              class="section"
+              style="border: none; padding: 0"
+            ></div>
+          </div>
 
-            <div class="panels-container">
-                <div class="panel glass-panel">
-                    <div class="panel-title">منابع بارگذاری شده</div>
-                    <div class="panel-content" id="resources-panel">
-                        <strong>تعداد: <span id="resources-count">0</span></strong><br>
-                        <span id="resources-names"></span><br><span id="res-status" class="status-warn" style="font-size:0.75rem"></span>
-                    </div>
-                </div>
-
-                <div class="panel glass-panel">
-                    <div class="panel-title">AI های در دسترس</div>
-                    <div class="panel-content" id="api-panel"></div>
-                </div>
+          <div class="section">
+            <h3>۲) کلیدهای OpenRouter</h3>
+            <p class="hint">
+              کلیدها فقط داخل مرورگر خودت ذخیره می‌شوند و روی GitHub نمی‌روند.
+              روی هر دستگاه یک‌بار باید وارد شوند. برنامه خودکار بین کلیدها و
+              مدل‌ها می‌چرخد.
+            </p>
+            <div class="row">
+              <input
+                class="input"
+                id="key-input"
+                type="text"
+                placeholder="sk-or-v1-..."
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <button class="btn" id="add-key">افزودن کلید</button>
             </div>
-        </div>
+            <div
+              id="keys-list"
+              class="section"
+              style="border: none; padding: 0"
+            ></div>
+          </div>
 
-        <!-- ================= QUIZ MODAL ================= -->
-        <div id="quiz-modal">
-            <div class="quiz-card glass-panel">
-                <div class="quiz-header">
-                    <span>سوال <span id="current-q-num">1</span></span>
-                    <span id="quiz-grade">نمره: --</span>
-                    <span id="quiz-score">امتیاز: 0</span>
-                </div>
+          <div class="section">
+            <h3>۳) مدل‌های رایگان</h3>
+            <p class="hint">
+              هر خط یک مدل. اگر مدلی کار نکرد، دکمه زیر لیست رایگان‌های فعلی
+              OpenRouter را می‌گیرد. (openrouter/auto ممکن است مدل پولی انتخاب
+              کند.)
+            </p>
+            <textarea
+              class="textarea"
+              id="models-input"
+              spellcheck="false"
+            ></textarea>
+            <button class="btn full" id="fetch-models">
+              دریافت لیست مدل‌های رایگان
+            </button>
+          </div>
 
-                <div class="timer-row">
-                    <div class="timer-wrap"><div class="timer-bar" id="timer-bar"></div></div>
-                    <div id="timer-text">30</div>
-                </div>
-
-                <div class="question-box" id="question-text">...</div>
-
-                <div class="divider"></div>
-
-                <div class="options-container" id="options-container"></div>
-
-                <div class="explanation-box" id="explanation-box"></div>
-
-                <button class="btn danger full" id="end-btn">پایان آزمون</button>
+          <div class="section">
+            <h3>۴) داده‌ها</h3>
+            <p class="hint" id="data-info"></p>
+            <div class="row">
+              <button class="btn danger small" id="reset-stats">
+                پاک کردن آمار و نمودار
+              </button>
+              <button class="btn danger small" id="reset-history">
+                پاک کردن تاریخچه سوالات
+              </button>
             </div>
+          </div>
         </div>
+      </div>
 
-        <!-- ================= SETTINGS MODAL ================= -->
-        <div id="settings-modal">
-            <div class="quiz-card glass-panel settings-card">
-                <div class="settings-title">
-                    <span>تنظیمات</span>
-                    <button class="btn small" id="close-settings">بستن ✕</button>
-                </div>
-
-                <div class="section">
-                    <h3>۱) منابع (PDF یا txt داخل پروژه)</h3>
-                    <p class="hint">فایل‌های PDF و txt از پوشه resources پروژه (طبق resources/list.txt) خوانده می‌شوند. متن هر فایل یک‌بار ذخیره می‌شود. بخش‌های خراب یا بی‌معنی متن خودکار کنار گذاشته می‌شوند.</p>
-                    
-                    <button class="btn pink full" id="reload-res">بازخوانی منابع از پروژه</button>
-                    <div id="resources-list" class="section" style="border:none;padding:0"></div>
-                </div>
-
-                <div class="section">
-                    <h3>۲) کلیدهای OpenRouter</h3>
-                    <p class="hint">
-                        کلیدها از فایل keys.txt داخل پروژه خوانده می‌شوند (هر خط یک کلید).
-                        برنامه خودکار بین کلیدها و مدل‌ها می‌چرخد.
-                    </p>
-                    <div class="row">
-                        
-                        <button class="btn" id="reload-keys">بارگذاری مجدد keys.txt</button>
-                    </div>
-                    <div id="keys-list" class="section" style="border:none;padding:0"></div>
-                </div>
-
-                <div class="section">
-                    <h3>۳) مدل‌های رایگان</h3>
-                    <p class="hint">هر خط یک مدل. اگر مدلی کار نکرد، دکمه زیر لیست رایگان‌های فعلی OpenRouter را می‌گیرد. (openrouter/auto ممکن است مدل پولی انتخاب کند.)</p>
-                    <textarea class="textarea" id="models-input" spellcheck="false"></textarea>
-                    <button class="btn full" id="fetch-models">دریافت لیست مدل‌های رایگان</button>
-                </div>
-
-                <div class="section">
-                    <h3>۴) داده‌ها</h3>
-                    <p class="hint" id="data-info"></p>
-                    <div class="row">
-                        <button class="btn danger small" id="reset-stats">پاک کردن آمار و نمودار</button>
-                        <button class="btn danger small" id="reset-history">پاک کردن تاریخچه سوالات</button>
-                    </div>
-                </div>
-            </div>
+      <!-- ================= SUMMARY MODAL ================= -->
+      <div id="summary-modal">
+        <div class="quiz-card glass-panel">
+          <div class="settings-title"><span>نتیجه آزمون</span></div>
+          <div class="big-grade" id="sum-grade">--</div>
+          <div class="summary-grid">
+            <div class="summary-cell">پاسخ صحیح<b id="sum-correct">0</b></div>
+            <div class="summary-cell">پاسخ غلط<b id="sum-wrong">0</b></div>
+            <div class="summary-cell">بی‌جواب<b id="sum-unanswered">0</b></div>
+            <div class="summary-cell">امتیاز<b id="sum-score">0</b></div>
+          </div>
+          <button class="btn pink full" id="sum-close">
+            بازگشت به صفحه اصلی
+          </button>
         </div>
-
-        <!-- ================= SUMMARY MODAL ================= -->
-        <div id="summary-modal">
-            <div class="quiz-card glass-panel">
-                <div class="settings-title"><span>نتیجه آزمون</span></div>
-                <div class="big-grade" id="sum-grade">--</div>
-                <div class="summary-grid">
-                    <div class="summary-cell">پاسخ صحیح<b id="sum-correct">0</b></div>
-                    <div class="summary-cell">پاسخ غلط<b id="sum-wrong">0</b></div>
-                    <div class="summary-cell">بی‌جواب<b id="sum-unanswered">0</b></div>
-                    <div class="summary-cell">امتیاز<b id="sum-score">0</b></div>
-                </div>
-                <button class="btn pink full" id="sum-close">بازگشت به صفحه اصلی</button>
-            </div>
-        </div>
+      </div>
     </div>
 
     <div id="toast"></div>
 
     <script>
-    (function () {
-        'use strict';
+      (function () {
+        "use strict";
 
         // ================= Config =================
-        const QUESTION_TIME_MS = 30000;   // زمان هر سوال
-        const REVIEW_TIME_MS = 7000;      // زمان نمایش توضیح بعد از پاسخ
-        const READY_BUFFER = 2;           // تعداد سوال آماده در صف (B و C)
-        const CHUNK_SIZE = 1800;          // اندازه هر تکه از منبع
-        const API_URL = 'https://openrouter.ai/api/v1/chat/completions';
-        const AUTH_URL = 'https://openrouter.ai/api/v1/auth/key';
-        const MODELS_URL = 'https://openrouter.ai/api/v1/models';
+        const QUESTION_TIME_MS = 30000; // زمان هر سوال
+        const REVIEW_TIME_MS = 7000; // زمان نمایش توضیح بعد از پاسخ
+        const READY_BUFFER = 2; // تعداد سوال آماده در صف (B و C)
+        const CHUNK_SIZE = 1800; // اندازه هر تکه از منبع
+        const API_URL = "https://openrouter.ai/api/v1/chat/completions";
+        const AUTH_URL = "https://openrouter.ai/api/v1/auth/key";
+        const MODELS_URL = "https://openrouter.ai/api/v1/models";
 
         // لیست پیش‌فرض (ممکن است تغییر کند؛ از دکمه «دریافت لیست مدل‌های رایگان» استفاده کن)
         const DEFAULT_MODELS = [
-            'google/gemma-4-31b-it:free',
-            'google/gemma-4-26b-a4b-it:free',
-            'nvidia/nemotron-3.5-lightning:free',
-            'nvidia/nemotron-3.5-super-vl:free',
-            'baidu/ernie-5.5-flash-preview:free',
-            'particle-ai/particle-1:free',
-            'nvidia/nemotron-3-ultra-550b-a55b:free',
-            'openrouter/auto'
+          "google/gemma-4-31b-it:free",
+          "google/gemma-4-26b-a4b-it:free",
+          "nvidia/nemotron-3.5-lightning:free",
+          "nvidia/nemotron-3.5-super-vl:free",
+          "baidu/ernie-5.5-flash-preview:free",
+          "particle-ai/particle-1:free",
+          "nvidia/nemotron-3-ultra-550b-a55b:free",
+          "openrouter/auto",
         ];
 
-        const KEYS_FILE = 'keys.txt';
-        const RES_LIST = 'resources/list.txt';
-        const PDFJS_URL = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
-        const PDFJS_WORKER = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-        const LS_MODELS = 'oq_models_v2';
-        const LS_PROGRESS = 'examProgress';
+        const LS_KEYS = "oq_keys";
+        const RES_LIST = "resources/list.txt";
+        const PDFJS_URL =
+          "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+        const PDFJS_WORKER =
+          "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+        const LS_MODELS = "oq_models_v2";
+        const LS_PROGRESS = "examProgress";
 
         const $ = (id) => document.getElementById(id);
 
         // ================= Small helpers =================
         const store = {
-            get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
-            set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ignore */ } }
+          get(k, d) {
+            try {
+              const v = localStorage.getItem(k);
+              return v ? JSON.parse(v) : d;
+            } catch (e) {
+              return d;
+            }
+          },
+          set(k, v) {
+            try {
+              localStorage.setItem(k, JSON.stringify(v));
+            } catch (e) {
+              /* ignore */
+            }
+          },
         };
 
         let toastTimer = null;
         function toast(msg) {
-            const t = $('toast');
-            t.textContent = msg;
-            t.classList.add('show');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
+          const t = $("toast");
+          t.textContent = msg;
+          t.classList.add("show");
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => t.classList.remove("show"), 3500);
         }
 
         function sleep(ms, signal) {
-            return new Promise((resolve, reject) => {
-                const id = setTimeout(resolve, ms);
-                if (signal) {
-                    signal.addEventListener('abort', () => { clearTimeout(id); reject(new DOMException('Aborted', 'AbortError')); }, { once: true });
-                }
-            });
+          return new Promise((resolve, reject) => {
+            const id = setTimeout(resolve, ms);
+            if (signal) {
+              signal.addEventListener(
+                "abort",
+                () => {
+                  clearTimeout(id);
+                  reject(new DOMException("Aborted", "AbortError"));
+                },
+                { once: true },
+              );
+            }
+          });
         }
 
         function gradeOf(p) {
-            if (p >= 95) return 'A+';
-            if (p >= 90) return 'A';
-            if (p >= 85) return 'B+';
-            if (p >= 80) return 'B';
-            if (p >= 75) return 'C+';
-            if (p >= 70) return 'C';
-            if (p >= 60) return 'D';
-            return 'F';
+          if (p >= 95) return "A+";
+          if (p >= 90) return "A";
+          if (p >= 85) return "B+";
+          if (p >= 80) return "B";
+          if (p >= 75) return "C+";
+          if (p >= 70) return "C";
+          if (p >= 60) return "D";
+          return "F";
         }
 
-        function maskKey(k) { return k.length > 12 ? k.slice(0, 7) + '…' + k.slice(-4) : k; }
-        function fmtSize(n) { return n > 1024 * 1024 ? (n / 1024 / 1024).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
+        function maskKey(k) {
+          return k.length > 12 ? k.slice(0, 7) + "…" + k.slice(-4) : k;
+        }
+        function fmtSize(n) {
+          return n > 1024 * 1024
+            ? (n / 1024 / 1024).toFixed(1) + " MB"
+            : Math.max(1, Math.round(n / 1024)) + " KB";
+        }
 
         // ================= IndexedDB (با حافظه موقت به‌عنوان پشتیبان) =================
         let db = null;
@@ -895,805 +1211,1136 @@
         let memId = 1;
 
         function openDB() {
-            return new Promise((resolve) => {
-                if (!window.indexedDB) return resolve(null);
-                try {
-                    const r = indexedDB.open('smartquiz', 1);
-                    r.onupgradeneeded = () => {
-                        const d = r.result;
-                        d.createObjectStore('resources', { keyPath: 'id', autoIncrement: true });
-                        d.createObjectStore('results', { keyPath: 'id', autoIncrement: true });
-                    };
-                    r.onsuccess = () => resolve(r.result);
-                    r.onerror = () => resolve(null);
-                    r.onblocked = () => resolve(null);
-                } catch (e) { resolve(null); }
-            });
+          return new Promise((resolve) => {
+            if (!window.indexedDB) return resolve(null);
+            try {
+              const r = indexedDB.open("smartquiz", 1);
+              r.onupgradeneeded = () => {
+                const d = r.result;
+                d.createObjectStore("resources", {
+                  keyPath: "id",
+                  autoIncrement: true,
+                });
+                d.createObjectStore("results", {
+                  keyPath: "id",
+                  autoIncrement: true,
+                });
+              };
+              r.onsuccess = () => resolve(r.result);
+              r.onerror = () => resolve(null);
+              r.onblocked = () => resolve(null);
+            } catch (e) {
+              resolve(null);
+            }
+          });
         }
 
         function tx(storeName, mode, fn) {
-            return new Promise((resolve, reject) => {
-                const t = db.transaction(storeName, mode);
-                const req = fn(t.objectStore(storeName));
-                t.oncomplete = () => resolve(req ? req.result : undefined);
-                t.onerror = () => reject(t.error);
-                t.onabort = () => reject(t.error);
-            });
+          return new Promise((resolve, reject) => {
+            const t = db.transaction(storeName, mode);
+            const req = fn(t.objectStore(storeName));
+            t.oncomplete = () => resolve(req ? req.result : undefined);
+            t.onerror = () => reject(t.error);
+            t.onabort = () => reject(t.error);
+          });
         }
-        const dbAll = (s) => db ? tx(s, 'readonly', (o) => o.getAll()) : Promise.resolve(mem[s].slice());
-        const dbCount = (s) => db ? tx(s, 'readonly', (o) => o.count()) : Promise.resolve(mem[s].length);
-        const dbAdd = (s, v) => db ? tx(s, 'readwrite', (o) => o.add(v)) : Promise.resolve(void mem[s].push(Object.assign({ id: memId++ }, v)));
-        const dbDel = (s, id) => db ? tx(s, 'readwrite', (o) => o.delete(id)) : Promise.resolve(void (mem[s] = mem[s].filter((x) => x.id !== id)));
-        const dbClear = (s) => db ? tx(s, 'readwrite', (o) => o.clear()) : Promise.resolve(void (mem[s] = []));
+        const dbAll = (s) =>
+          db
+            ? tx(s, "readonly", (o) => o.getAll())
+            : Promise.resolve(mem[s].slice());
+        const dbCount = (s) =>
+          db
+            ? tx(s, "readonly", (o) => o.count())
+            : Promise.resolve(mem[s].length);
+        const dbAdd = (s, v) =>
+          db
+            ? tx(s, "readwrite", (o) => o.add(v))
+            : Promise.resolve(
+                void mem[s].push(Object.assign({ id: memId++ }, v)),
+              );
+        const dbDel = (s, id) =>
+          db
+            ? tx(s, "readwrite", (o) => o.delete(id))
+            : Promise.resolve(
+                void (mem[s] = mem[s].filter((x) => x.id !== id)),
+              );
+        const dbClear = (s) =>
+          db
+            ? tx(s, "readwrite", (o) => o.clear())
+            : Promise.resolve(void (mem[s] = []));
 
         // ================= State =================
-        let userProgress = { totalCorrect: 0, totalAnswered: 0, totalUnanswered: 0, answerHistory: [] };
+        let userProgress = {
+          totalCorrect: 0,
+          totalAnswered: 0,
+          totalUnanswered: 0,
+          answerHistory: [],
+        };
         let keys = [];
         let models = [];
-        const keyState = {};      // وضعیت زمان اجرای هر کلید
-        let resources = [];       // {id, name, text, size}
-        let allChunks = [];       // {rid, name, i, text}
+        const keyState = {}; // وضعیت زمان اجرای هر کلید
+        let resources = []; // {id, name, text, size}
+        let allChunks = []; // {rid, name, i, text}
         const usedChunks = new Set();
 
-        function ks(k) { return keyState[k] || (keyState[k] = { status: 'unknown', keyUntil: 0, mu: {} }); }
+        function ks(k) {
+          return (
+            keyState[k] ||
+            (keyState[k] = { status: "unknown", keyUntil: 0, mu: {} })
+          );
+        }
 
         // ================= Progress =================
         function loadProgress() {
-            const p = store.get(LS_PROGRESS, null);
-            if (p) {
-                userProgress = {
-                    totalCorrect: Number(p.totalCorrect) || 0,
-                    totalAnswered: Number(p.totalAnswered) || 0,
-                    totalUnanswered: Number(p.totalUnanswered) || 0,
-                    answerHistory: Array.isArray(p.answerHistory) ? p.answerHistory : []
-                };
-            }
+          const p = store.get(LS_PROGRESS, null);
+          if (p) {
+            userProgress = {
+              totalCorrect: Number(p.totalCorrect) || 0,
+              totalAnswered: Number(p.totalAnswered) || 0,
+              totalUnanswered: Number(p.totalUnanswered) || 0,
+              answerHistory: Array.isArray(p.answerHistory)
+                ? p.answerHistory
+                : [],
+            };
+          }
         }
-        function saveProgress() { store.set(LS_PROGRESS, userProgress); }
+        function saveProgress() {
+          store.set(LS_PROGRESS, userProgress);
+        }
 
         function updateOverallProgressUI() {
-            const pct = userProgress.totalAnswered > 0
-                ? Math.round((userProgress.totalCorrect / userProgress.totalAnswered) * 100) : 0;
-            $('overall-progress').textContent = pct;
-            $('overall-grade').textContent = userProgress.totalAnswered > 0 ? gradeOf(pct) : '--';
-            updatePerformanceChart();
+          const pct =
+            userProgress.totalAnswered > 0
+              ? Math.round(
+                  (userProgress.totalCorrect / userProgress.totalAnswered) *
+                    100,
+                )
+              : 0;
+          $("overall-progress").textContent = pct;
+          $("overall-grade").textContent =
+            userProgress.totalAnswered > 0 ? gradeOf(pct) : "--";
+          updatePerformanceChart();
         }
 
         function updatePerformanceChart() {
-            const line = $('performance-chart-line');
-            const recent = userProgress.answerHistory.slice(-10);
-            if (recent.length === 0) { line.setAttribute('d', 'M 0 25 L 100 25'); return; }
-            if (recent.length === 1) {
-                const y = recent[0] ? 6 : 25;
-                line.setAttribute('d', `M 35 ${y} L 65 ${y}`);
-                return;
-            }
-            const pts = recent.map((ok, i) => `${((i / (recent.length - 1)) * 100).toFixed(1)} ${ok ? 6 : 25}`);
-            line.setAttribute('d', 'M ' + pts.join(' L '));
+          const line = $("performance-chart-line");
+          const recent = userProgress.answerHistory.slice(-10);
+          if (recent.length === 0) {
+            line.setAttribute("d", "M 0 25 L 100 25");
+            return;
+          }
+          if (recent.length === 1) {
+            const y = recent[0] ? 6 : 25;
+            line.setAttribute("d", `M 35 ${y} L 65 ${y}`);
+            return;
+          }
+          const pts = recent.map(
+            (ok, i) =>
+              `${((i / (recent.length - 1)) * 100).toFixed(1)} ${ok ? 6 : 25}`,
+          );
+          line.setAttribute("d", "M " + pts.join(" L "));
         }
 
         // ================= Resources =================
         // ----- پاک‌سازی متن و تشخیص تکه‌های خراب (فونت خراب در بعضی PDFهای فارسی) -----
-        const FA_STRONG = new Set(['است', 'که', 'را', 'در', 'از', 'این', 'آن', 'باید', 'برای', 'نیز', 'شود', 'شده', 'کند', 'یا', 'بود', 'اند', 'کنید', 'میشود', 'دارد', 'باشد', 'نمیشود', 'کرد', 'خود']);
+        const FA_STRONG = new Set([
+          "است",
+          "که",
+          "را",
+          "در",
+          "از",
+          "این",
+          "آن",
+          "باید",
+          "برای",
+          "نیز",
+          "شود",
+          "شده",
+          "کند",
+          "یا",
+          "بود",
+          "اند",
+          "کنید",
+          "میشود",
+          "دارد",
+          "باشد",
+          "نمیشود",
+          "کرد",
+          "خود",
+        ]);
         const FA_WEIRD = /[ؾؿٌٍ٘٬٪ٟٕ٫ػ]/g;
-        function faCount(s) { return (s.match(/[؀-ۿ]/g) || []).length; }
-        function weirdDensity(s) { const f = faCount(s); return f ? (s.match(FA_WEIRD) || []).length * 1000 / f : 0; }
+        function faCount(s) {
+          return (s.match(/[؀-ۿ]/g) || []).length;
+        }
+        function weirdDensity(s) {
+          const f = faCount(s);
+          return f ? ((s.match(FA_WEIRD) || []).length * 1000) / f : 0;
+        }
         function strongRatio(s) {
-            const tk = s.split(/[\s‌]+/).map((w) => w.replace(/[.،؛:()«»؟!"]/g, '')).filter(Boolean);
-            if (!tk.length) return 0;
-            let h = 0;
-            for (const w of tk) if (FA_STRONG.has(w)) h++;
-            return h / tk.length;
+          const tk = s
+            .split(/[\s‌]+/)
+            .map((w) => w.replace(/[.،؛:()«»؟!"]/g, ""))
+            .filter(Boolean);
+          if (!tk.length) return 0;
+          let h = 0;
+          for (const w of tk) if (FA_STRONG.has(w)) h++;
+          return h / tk.length;
         }
         function cleanText(text) {
-            const out = [];
-            for (const line of text.replace(/\r/g, '').split('\n')) {
-                const l = line.trim();
-                if (!l) { out.push(''); continue; }
-                if (/صفحه[‌\s]*آر/.test(l)) continue;                      // سرصفحه تکراری
-                if (/\.{6,}/.test(l)) continue;                                  // خطوط فهرست مطالب
-                if (/^[\d٠-٩۰-۹\s.،:]+$/.test(l)) continue;  // فقط عدد
-                if (faCount(l) >= 15 && weirdDensity(l) >= 12) continue;         // خط خراب
-                out.push(l);
+          const out = [];
+          for (const line of text.replace(/\r/g, "").split("\n")) {
+            const l = line.trim();
+            if (!l) {
+              out.push("");
+              continue;
             }
-            return out.join('\n');
+            if (/صفحه[‌\s]*آر/.test(l)) continue; // سرصفحه تکراری
+            if (/\.{6,}/.test(l)) continue; // خطوط فهرست مطالب
+            if (/^[\d٠-٩۰-۹\s.،:]+$/.test(l)) continue; // فقط عدد
+            if (faCount(l) >= 15 && weirdDensity(l) >= 12) continue; // خط خراب
+            out.push(l);
+          }
+          return out.join("\n");
         }
         function isGoodChunk(c) {
-            if (faCount(c) < c.length * 0.4) return true;   // متن غیرفارسی: بررسی نمی‌شود
-            return strongRatio(c) >= 0.03 && weirdDensity(c) < 8;
+          if (faCount(c) < c.length * 0.4) return true; // متن غیرفارسی: بررسی نمی‌شود
+          return strongRatio(c) >= 0.03 && weirdDensity(c) < 8;
         }
 
         function chunkText(text) {
-            const paras = cleanText(text).split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean);
-            const out = [];
-            let cur = '';
-            const flush = () => { if (cur) { out.push(cur); cur = ''; } };
-            for (const p of paras) {
-                if (p.length > CHUNK_SIZE) {
-                    flush();
-                    for (let i = 0; i < p.length; i += CHUNK_SIZE) out.push(p.slice(i, i + CHUNK_SIZE));
-                    continue;
-                }
-                if (cur && (cur.length + p.length) > CHUNK_SIZE) flush();
-                cur += (cur ? '\n' : '') + p;
+          const paras = cleanText(text)
+            .split(/\n\s*\n/)
+            .map((s) => s.trim())
+            .filter(Boolean);
+          const out = [];
+          let cur = "";
+          const flush = () => {
+            if (cur) {
+              out.push(cur);
+              cur = "";
             }
-            flush();
-            return out.filter((c) => c.length >= 150 && isGoodChunk(c));
+          };
+          for (const p of paras) {
+            if (p.length > CHUNK_SIZE) {
+              flush();
+              for (let i = 0; i < p.length; i += CHUNK_SIZE)
+                out.push(p.slice(i, i + CHUNK_SIZE));
+              continue;
+            }
+            if (cur && cur.length + p.length > CHUNK_SIZE) flush();
+            cur += (cur ? "\n" : "") + p;
+          }
+          flush();
+          return out.filter((c) => c.length >= 150 && isGoodChunk(c));
         }
 
         function rebuildChunks() {
-            allChunks = [];
-            resources.forEach((r) => {
-                chunkText(r.text).forEach((t, i) => allChunks.push({ rid: r.id, name: r.name, i, text: t }));
-            });
-            usedChunks.clear();
+          allChunks = [];
+          resources.forEach((r) => {
+            chunkText(r.text).forEach((t, i) =>
+              allChunks.push({ rid: r.id, name: r.name, i, text: t }),
+            );
+          });
+          usedChunks.clear();
         }
 
         function pickChunk() {
-            if (usedChunks.size >= allChunks.length) usedChunks.clear();
-            const pool = allChunks.filter((c) => !usedChunks.has(c.rid + ':' + c.i));
-            const c = pool[Math.floor(Math.random() * pool.length)];
-            usedChunks.add(c.rid + ':' + c.i);
-            return c;
+          if (usedChunks.size >= allChunks.length) usedChunks.clear();
+          const pool = allChunks.filter(
+            (c) => !usedChunks.has(c.rid + ":" + c.i),
+          );
+          const c = pool[Math.floor(Math.random() * pool.length)];
+          usedChunks.add(c.rid + ":" + c.i);
+          return c;
         }
 
         async function loadResources() {
-            resources = await dbAll('resources');
-            rebuildChunks();
+          resources = await dbAll("resources");
+          rebuildChunks();
         }
 
         let resLoading = false;
-        function setResStatus(t) { const el = $('res-status'); if (el) el.textContent = t; }
+        function setResStatus(t) {
+          const el = $("res-status");
+          if (el) el.textContent = t;
+        }
 
         function parseLines(text) {
-            return text.split(/\r?\n/).map((l) => l.trim()).filter((l) => l && l[0] !== '#');
+          return text
+            .split(/\r?\n/)
+            .map((l) => l.trim())
+            .filter((l) => l && l[0] !== "#");
         }
 
         function loadScript(src) {
-            return new Promise((resolve, reject) => {
-                const el = document.createElement('script');
-                el.src = src;
-                el.onload = resolve;
-                el.onerror = () => reject(new Error('script'));
-                document.head.appendChild(el);
-            });
+          return new Promise((resolve, reject) => {
+            const el = document.createElement("script");
+            el.src = src;
+            el.onload = resolve;
+            el.onerror = () => reject(new Error("script"));
+            document.head.appendChild(el);
+          });
         }
 
         async function fetchTxt(name) {
-            const r = await fetch(new URL('resources/' + encodeURIComponent(name), location.href).href);
-            if (!r.ok) throw new Error('http ' + r.status);
-            return await r.text();
+          const r = await fetch(
+            new URL("resources/" + encodeURIComponent(name), location.href)
+              .href,
+          );
+          if (!r.ok) throw new Error("http " + r.status);
+          return await r.text();
         }
 
         async function ensurePdfJs() {
-            if (window.pdfjsLib) return;
-            await loadScript(PDFJS_URL);
-            window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER;
+          if (window.pdfjsLib) return;
+          await loadScript(PDFJS_URL);
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER;
         }
 
         async function extractPdf(name, onProgress) {
-            await ensurePdfJs();
-            const url = new URL('resources/' + encodeURIComponent(name), location.href).href;
-            const pdf = await window.pdfjsLib.getDocument({ url }).promise;
-            const pages = [];
-            for (let i = 1; i <= pdf.numPages; i++) {
-                const page = await pdf.getPage(i);
-                const content = await page.getTextContent();
-                const t = content.items.map((it) => it.str).join(' ').replace(/\s+/g, ' ').trim();
-                if (t) pages.push(t);
-                onProgress(i, pdf.numPages);
-            }
-            return pages.join('\n\n');
+          await ensurePdfJs();
+          const url = new URL(
+            "resources/" + encodeURIComponent(name),
+            location.href,
+          ).href;
+          const pdf = await window.pdfjsLib.getDocument({ url }).promise;
+          const pages = [];
+          for (let i = 1; i <= pdf.numPages; i++) {
+            const page = await pdf.getPage(i);
+            const content = await page.getTextContent();
+            const t = content.items
+              .map((it) => it.str)
+              .join(" ")
+              .replace(/\s+/g, " ")
+              .trim();
+            if (t) pages.push(t);
+            onProgress(i, pdf.numPages);
+          }
+          return pages.join("\n\n");
         }
 
         // لیست PDFها از resources/list.txt خوانده می‌شود؛ متن هر PDF فقط یک‌بار استخراج و در IndexedDB ذخیره می‌شود
         async function syncProjectResources(force) {
-            if (resLoading) return;
-            resLoading = true;
+          if (resLoading) return;
+          resLoading = true;
+          try {
+            let names = [];
             try {
-                let names = [];
-                try {
-                    const r = await fetch(RES_LIST, { cache: 'no-store' });
-                    if (r.ok) names = parseLines(await r.text()).map((n) => n.replace(/^resources\//, ''));
-                } catch (e) { /* ignore */ }
-                if (!names.length) { setResStatus('resources/list.txt پیدا نشد یا خالی است'); toast('resources/list.txt پیدا نشد یا خالی است'); return; }
-
-                if (force) await dbClear('resources');
-                let cached = await dbAll('resources');
-                for (const c of cached) if (!names.includes(c.name)) await dbDel('resources', c.id);
-                cached = cached.filter((c) => names.includes(c.name));
-                const have = new Set(cached.map((c) => c.name));
-
-                for (const name of names) {
-                    if (have.has(name)) continue;
-                    try {
-                        const text = /\.txt$/i.test(name)
-                            ? await fetchTxt(name)
-                            : await extractPdf(name, (p, n) => setResStatus('در حال خواندن ' + name + ' (' + p + '/' + n + ')'));
-                        if (text.length < 150) { toast('متن قابل استفاده‌ای در این فایل نبود: ' + name); continue; }
-                        await dbAdd('resources', { name, text, size: text.length, addedAt: Date.now() });
-                        await loadResources();
-                        renderAll();
-                    } catch (e) { toast('خواندن فایل ناموفق بود: ' + name); }
-                }
-                await loadResources();
-            } finally {
-                resLoading = false;
-                setResStatus('');
-                renderAll();
+              const r = await fetch(RES_LIST, { cache: "no-store" });
+              if (r.ok)
+                names = parseLines(await r.text()).map((n) =>
+                  n.replace(/^resources\//, ""),
+                );
+            } catch (e) {
+              /* ignore */
             }
+            if (!names.length) {
+              setResStatus("resources/list.txt پیدا نشد یا خالی است");
+              toast("resources/list.txt پیدا نشد یا خالی است");
+              return;
+            }
+
+            if (force) await dbClear("resources");
+            let cached = await dbAll("resources");
+            for (const c of cached)
+              if (!names.includes(c.name)) await dbDel("resources", c.id);
+            cached = cached.filter((c) => names.includes(c.name));
+            const have = new Set(cached.map((c) => c.name));
+
+            for (const name of names) {
+              if (have.has(name)) continue;
+              try {
+                const text = /\.txt$/i.test(name)
+                  ? await fetchTxt(name)
+                  : await extractPdf(name, (p, n) =>
+                      setResStatus(
+                        "در حال خواندن " + name + " (" + p + "/" + n + ")",
+                      ),
+                    );
+                if (text.length < 150) {
+                  toast("متن قابل استفاده‌ای در این فایل نبود: " + name);
+                  continue;
+                }
+                await dbAdd("resources", {
+                  name,
+                  text,
+                  size: text.length,
+                  addedAt: Date.now(),
+                });
+                await loadResources();
+                renderAll();
+              } catch (e) {
+                toast("خواندن فایل ناموفق بود: " + name);
+              }
+            }
+            await loadResources();
+          } finally {
+            resLoading = false;
+            setResStatus("");
+            renderAll();
+          }
         }
 
         // ================= Keys & models =================
         function loadSettings() {
-            keys = [];
-            const m = store.get(LS_MODELS, null);
-            models = Array.isArray(m) && m.length ? m : DEFAULT_MODELS.slice();
+          keys = store.get(LS_KEYS, []).filter((k) => typeof k === "string");
+          const m = store.get(LS_MODELS, null);
+          models = Array.isArray(m) && m.length ? m : DEFAULT_MODELS.slice();
         }
 
         async function checkKey(k) {
-            try {
-                const r = await fetch(AUTH_URL, { headers: { Authorization: 'Bearer ' + k } });
-                if (r.status === 401 || r.status === 403) ks(k).status = 'invalid';
-                else if (r.ok) ks(k).status = 'ok';
-            } catch (e) { /* آفلاین یا مسدود: وضعیت همان می‌ماند */ }
-            renderAll();
+          try {
+            const r = await fetch(AUTH_URL, {
+              headers: { Authorization: "Bearer " + k },
+            });
+            if (r.status === 401 || r.status === 403) ks(k).status = "invalid";
+            else if (r.ok) ks(k).status = "ok";
+          } catch (e) {
+            /* آفلاین یا مسدود: وضعیت همان می‌ماند */
+          }
+          renderAll();
         }
 
-        async function loadKeysFile(manual) {
-            let text = '';
-            try {
-                const r = await fetch(KEYS_FILE, { cache: 'no-store' });
-                if (r.ok) text = await r.text();
-                else if (manual) toast('keys.txt پیدا نشد');
-            } catch (e) { if (manual) toast('keys.txt خوانده نشد'); }
-            const list = parseLines(text).map((l) => l.split(/\s+/)[0]).filter((k) => k.length > 10);
-            keys = Array.from(new Set(list));
-            renderAll();
-            keys.forEach(checkKey);
-            if (manual) toast(keys.length + ' کلید خوانده شد');
+        function addKeys(text) {
+          const list = text
+            .split(/\s+/)
+            .map((x) => x.trim())
+            .filter((x) => x.length > 10);
+          let n = 0;
+          list.forEach((k) => {
+            if (!keys.includes(k)) {
+              keys.push(k);
+              n++;
+              checkKey(k);
+            }
+          });
+          store.set(LS_KEYS, keys);
+          toast(n ? n + " کلید اضافه شد" : "کلید معتبری وارد نشد");
+          renderAll();
         }
 
         function keyStatusInfo(k) {
-            const s = ks(k);
-            if (s.status === 'invalid') return ['نامعتبر', 'status-bad'];
-            if (s.keyUntil > Date.now()) return ['محدودیت موقت', 'status-warn'];
-            if (s.status === 'ok') return ['متصل', 'status-online'];
-            return ['بررسی نشده', 'status-idle'];
+          const s = ks(k);
+          if (s.status === "invalid") return ["نامعتبر", "status-bad"];
+          if (s.keyUntil > Date.now()) return ["محدودیت موقت", "status-warn"];
+          if (s.status === "ok") return ["متصل", "status-online"];
+          return ["بررسی نشده", "status-idle"];
         }
 
         let rr = 0;
         function pickSlot() {
-            const now = Date.now();
-            const ok = keys.filter((k) => ks(k).status !== 'invalid');
-            const n = ok.length * models.length;
-            for (let i = 0; i < n; i++) {
-                const idx = (rr + i) % n;
-                const k = ok[idx % ok.length];
-                const m = models[Math.floor(idx / ok.length) % models.length];
-                const st = ks(k);
-                if (st.keyUntil > now) continue;
-                if ((st.mu[m] || 0) > now) continue;
-                rr = idx + 1;
-                return { k, m };
-            }
-            return null;
+          const now = Date.now();
+          const ok = keys.filter((k) => ks(k).status !== "invalid");
+          const n = ok.length * models.length;
+          for (let i = 0; i < n; i++) {
+            const idx = (rr + i) % n;
+            const k = ok[idx % ok.length];
+            const m = models[Math.floor(idx / ok.length) % models.length];
+            const st = ks(k);
+            if (st.keyUntil > now) continue;
+            if ((st.mu[m] || 0) > now) continue;
+            rr = idx + 1;
+            return { k, m };
+          }
+          return null;
         }
 
         function nextFreeIn() {
-            const now = Date.now();
-            let min = Infinity;
-            keys.filter((k) => ks(k).status !== 'invalid').forEach((k) => {
-                const st = ks(k);
-                models.forEach((m) => {
-                    const t = Math.max(st.keyUntil, st.mu[m] || 0);
-                    if (t - now < min) min = t - now;
-                });
+          const now = Date.now();
+          let min = Infinity;
+          keys
+            .filter((k) => ks(k).status !== "invalid")
+            .forEach((k) => {
+              const st = ks(k);
+              models.forEach((m) => {
+                const t = Math.max(st.keyUntil, st.mu[m] || 0);
+                if (t - now < min) min = t - now;
+              });
             });
-            return isFinite(min) ? Math.max(500, min) : 5000;
+          return isFinite(min) ? Math.max(500, min) : 5000;
         }
 
         // ================= AI question generation =================
         function buildPrompt(text) {
-            return 'تو یک طراح آزمون هستی. بر اساس «متن منبع» زیر دقیقاً یک سوال چهارگزینه‌ای بساز.\n' +
-                'قوانین:\n' +
-                '- سوال باید مفهومی باشد و فقط بر اساس همین متن.\n' +
-                '- فقط یک گزینه درست باشد و سه گزینه غلط، قابل قبول و هم‌سطح باشند.\n' +
-                '- توضیح: ۲ تا ۳ جمله ساده و کوتاه که بگوید چرا جواب درست است و کمک کند مطلب فهمیده شود.\n' +
-                '- همه چیز را به زبان فارسی بنویس (حتی اگر متن منبع زبان دیگری است).\n' +
-                '- فقط JSON خالص بده، بدون هیچ متن دیگر و بدون ```، با این قالب:\n' +
-                '{"question":"...","options":["...","...","...","..."],"correct":0,"explanation":"..."}\n' +
-                '(مقدار correct شماره گزینه درست است: عدد 0 تا 3)\n\n' +
-                'متن منبع:\n"""\n' + text + '\n"""';
+          return (
+            "تو یک طراح آزمون هستی. بر اساس «متن منبع» زیر دقیقاً یک سوال چهارگزینه‌ای بساز.\n" +
+            "قوانین:\n" +
+            "- سوال باید مفهومی باشد و فقط بر اساس همین متن.\n" +
+            "- فقط یک گزینه درست باشد و سه گزینه غلط، قابل قبول و هم‌سطح باشند.\n" +
+            "- توضیح: ۲ تا ۳ جمله ساده و کوتاه که بگوید چرا جواب درست است و کمک کند مطلب فهمیده شود.\n" +
+            "- همه چیز را به زبان فارسی بنویس (حتی اگر متن منبع زبان دیگری است).\n" +
+            "- فقط JSON خالص بده، بدون هیچ متن دیگر و بدون ```، با این قالب:\n" +
+            '{"question":"...","options":["...","...","...","..."],"correct":0,"explanation":"..."}\n' +
+            "(مقدار correct شماره گزینه درست است: عدد 0 تا 3)\n\n" +
+            'متن منبع:\n"""\n' +
+            text +
+            '\n"""'
+          );
         }
 
         function parseQuestion(content) {
-            if (typeof content !== 'string') return null;
-            let s = content.replace(/```json|```/gi, '');
-            const a = s.indexOf('{'), b = s.lastIndexOf('}');
-            if (a < 0 || b <= a) return null;
-            let o;
-            try { o = JSON.parse(s.slice(a, b + 1)); } catch (e) { return null; }
-            if (!o || typeof o.question !== 'string' || !Array.isArray(o.options) || o.options.length !== 4) return null;
-            const opts = o.options.map((x) => String(x).trim());
-            if (opts.some((x) => !x) || new Set(opts).size !== 4) return null;
-            let c = o.correct;
-            if (typeof c === 'string') {
-                const letter = 'abcd'.indexOf(c.trim().toLowerCase());
-                c = letter >= 0 && c.trim().length === 1 ? letter : parseInt(c, 10);
-            }
-            if (!Number.isInteger(c) || c < 0 || c > 3) return null;
-            const explanation = typeof o.explanation === 'string' ? o.explanation.trim() : '';
-            if (!o.question.trim() || !explanation) return null;
-            // بُر زدن گزینه‌ها تا جواب درست همیشه در یک جایگاه نباشد
-            const order = [0, 1, 2, 3];
-            for (let i = 3; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
-            return {
-                question: o.question.trim(),
-                options: order.map((i) => opts[i]),
-                correct: order.indexOf(c),
-                explanation
-            };
+          if (typeof content !== "string") return null;
+          let s = content.replace(/```json|```/gi, "");
+          const a = s.indexOf("{"),
+            b = s.lastIndexOf("}");
+          if (a < 0 || b <= a) return null;
+          let o;
+          try {
+            o = JSON.parse(s.slice(a, b + 1));
+          } catch (e) {
+            return null;
+          }
+          if (
+            !o ||
+            typeof o.question !== "string" ||
+            !Array.isArray(o.options) ||
+            o.options.length !== 4
+          )
+            return null;
+          const opts = o.options.map((x) => String(x).trim());
+          if (opts.some((x) => !x) || new Set(opts).size !== 4) return null;
+          let c = o.correct;
+          if (typeof c === "string") {
+            const letter = "abcd".indexOf(c.trim().toLowerCase());
+            c = letter >= 0 && c.trim().length === 1 ? letter : parseInt(c, 10);
+          }
+          if (!Number.isInteger(c) || c < 0 || c > 3) return null;
+          const explanation =
+            typeof o.explanation === "string" ? o.explanation.trim() : "";
+          if (!o.question.trim() || !explanation) return null;
+          // بُر زدن گزینه‌ها تا جواب درست همیشه در یک جایگاه نباشد
+          const order = [0, 1, 2, 3];
+          for (let i = 3; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [order[i], order[j]] = [order[j], order[i]];
+          }
+          return {
+            question: o.question.trim(),
+            options: order.map((i) => opts[i]),
+            correct: order.indexOf(c),
+            explanation,
+          };
         }
 
         async function generateQuestion(signal, setStatus) {
-            const chunk = pickChunk();
-            const prompt = buildPrompt(chunk.text);
+          const chunk = pickChunk();
+          const prompt = buildPrompt(chunk.text);
 
-            for (let attempt = 0; attempt < 12; attempt++) {
-                if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
-                const usable = keys.filter((k) => ks(k).status !== 'invalid');
-                if (!usable.length) throw new Error('NO_KEY');
+          for (let attempt = 0; attempt < 12; attempt++) {
+            if (signal.aborted) throw new DOMException("Aborted", "AbortError");
+            const usable = keys.filter((k) => ks(k).status !== "invalid");
+            if (!usable.length) throw new Error("NO_KEY");
 
-                const slot = pickSlot();
-                if (!slot) {
-                    const wait = Math.min(nextFreeIn(), 15000);
-                    setStatus('همه کلیدها/مدل‌ها موقتاً محدودند؛ انتظار ' + Math.ceil(wait / 1000) + ' ثانیه...');
-                    await sleep(wait, signal);
-                    continue;
-                }
-                setStatus('');
-                const st = ks(slot.k);
-                const now = Date.now();
-
-                const ctrl = new AbortController();
-                const onAbort = () => ctrl.abort();
-                signal.addEventListener('abort', onAbort, { once: true });
-                const tid = setTimeout(() => ctrl.abort(), 45000);
-
-                let res;
-                try {
-                    res = await fetch(API_URL, {
-                        method: 'POST',
-                        signal: ctrl.signal,
-                        headers: {
-                            'Authorization': 'Bearer ' + slot.k,
-                            'Content-Type': 'application/json',
-                            'HTTP-Referer': location.origin,
-                            'X-Title': 'Smart Quiz'
-                        },
-                        body: JSON.stringify({
-                            model: slot.m,
-                            messages: [{ role: 'user', content: prompt }],
-                            temperature: 0.7,
-                            max_tokens: 1500
-                        })
-                    });
-                } catch (e) {
-                    clearTimeout(tid);
-                    signal.removeEventListener('abort', onAbort);
-                    if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
-                    st.mu[slot.m] = now + 20000;   // خطای شبکه/تایم‌اوت
-                    continue;
-                }
-                clearTimeout(tid);
-                signal.removeEventListener('abort', onAbort);
-
-                let status = res.status;
-                let json = null;
-                try { json = await res.json(); } catch (e) { /* ignore */ }
-                // بعضی وقت‌ها OpenRouter با کد 200 خطا برمی‌گرداند
-                if (json && json.error && json.error.code) status = Number(json.error.code) || status;
-
-                if (status === 429) {
-                    const ra = Number(res.headers.get('retry-after'));
-                    st.mu[slot.m] = now + (ra > 0 ? Math.min(ra, 120) * 1000 : 60000);
-                    continue;
-                }
-                if (status === 401 || status === 403) { st.status = 'invalid'; renderAll(); continue; }
-                if (status === 402) { st.mu[slot.m] = now + 10 * 60000; continue; }
-                if (status === 404 || status === 400) { st.mu[slot.m] = now + 10 * 60000; continue; }
-                if (status >= 500 || status === 408) { st.mu[slot.m] = now + 30000; continue; }
-
-                const content = json && json.choices && json.choices[0] && json.choices[0].message && json.choices[0].message.content;
-                const q = parseQuestion(content);
-                if (!q) { st.mu[slot.m] = now + 5000; continue; }   // خروجی نامعتبر: مدل بعدی
-                q.source = chunk.name;
-                q.model = slot.m;
-                return q;
+            const slot = pickSlot();
+            if (!slot) {
+              const wait = Math.min(nextFreeIn(), 15000);
+              setStatus(
+                "همه کلیدها/مدل‌ها موقتاً محدودند؛ انتظار " +
+                  Math.ceil(wait / 1000) +
+                  " ثانیه...",
+              );
+              await sleep(wait, signal);
+              continue;
             }
-            throw new Error('FAILED');
+            setStatus("");
+            const st = ks(slot.k);
+            const now = Date.now();
+
+            const ctrl = new AbortController();
+            const onAbort = () => ctrl.abort();
+            signal.addEventListener("abort", onAbort, { once: true });
+            const tid = setTimeout(() => ctrl.abort(), 45000);
+
+            let res;
+            try {
+              res = await fetch(API_URL, {
+                method: "POST",
+                signal: ctrl.signal,
+                headers: {
+                  Authorization: "Bearer " + slot.k,
+                  "Content-Type": "application/json",
+                  "HTTP-Referer": location.origin,
+                  "X-Title": "Smart Quiz",
+                },
+                body: JSON.stringify({
+                  model: slot.m,
+                  messages: [{ role: "user", content: prompt }],
+                  temperature: 0.7,
+                  max_tokens: 1500,
+                }),
+              });
+            } catch (e) {
+              clearTimeout(tid);
+              signal.removeEventListener("abort", onAbort);
+              if (signal.aborted)
+                throw new DOMException("Aborted", "AbortError");
+              st.mu[slot.m] = now + 20000; // خطای شبکه/تایم‌اوت
+              continue;
+            }
+            clearTimeout(tid);
+            signal.removeEventListener("abort", onAbort);
+
+            let status = res.status;
+            let json = null;
+            try {
+              json = await res.json();
+            } catch (e) {
+              /* ignore */
+            }
+            // بعضی وقت‌ها OpenRouter با کد 200 خطا برمی‌گرداند
+            if (json && json.error && json.error.code)
+              status = Number(json.error.code) || status;
+
+            if (status === 429) {
+              const ra = Number(res.headers.get("retry-after"));
+              st.mu[slot.m] = now + (ra > 0 ? Math.min(ra, 120) * 1000 : 60000);
+              continue;
+            }
+            if (status === 401 || status === 403) {
+              st.status = "invalid";
+              renderAll();
+              continue;
+            }
+            if (status === 402) {
+              st.mu[slot.m] = now + 10 * 60000;
+              continue;
+            }
+            if (status === 404 || status === 400) {
+              st.mu[slot.m] = now + 10 * 60000;
+              continue;
+            }
+            if (status >= 500 || status === 408) {
+              st.mu[slot.m] = now + 30000;
+              continue;
+            }
+
+            const content =
+              json &&
+              json.choices &&
+              json.choices[0] &&
+              json.choices[0].message &&
+              json.choices[0].message.content;
+            const q = parseQuestion(content);
+            if (!q) {
+              st.mu[slot.m] = now + 5000;
+              continue;
+            } // خروجی نامعتبر: مدل بعدی
+            q.source = chunk.name;
+            q.model = slot.m;
+            return q;
+          }
+          throw new Error("FAILED");
         }
 
         // ================= Quiz controller =================
         let quiz = null;
-        let phase = 'idle';   // loading | answering | review | idle
+        let phase = "idle"; // loading | answering | review | idle
 
         function startQuiz() {
-            if (!keys.some((k) => ks(k).status !== 'invalid')) { toast('کلیدی پیدا نشد. فایل keys.txt را بررسی کن'); return; }
-            if (!allChunks.length) { toast(resLoading ? 'منابع در حال خواندن است؛ کمی صبر کن...' : 'منبعی پیدا نشد. فایل resources/list.txt را بررسی کن'); return; }
+          if (!keys.some((k) => ks(k).status !== "invalid")) {
+            toast("اول در تنظیمات (⚙) یک کلید اضافه کن");
+            openSettings();
+            return;
+          }
+          if (!allChunks.length) {
+            toast(
+              resLoading
+                ? "منابع در حال خواندن است؛ کمی صبر کن..."
+                : "منبعی پیدا نشد. فایل resources/list.txt را بررسی کن",
+            );
+            return;
+          }
 
-            quiz = {
-                active: true, ready: [], inflight: false, abort: new AbortController(),
-                n: 0, answered: 0, correct: 0, unanswered: 0, wrong: 0,
-                status: '', fails: 0, fatal: false, current: null,
-                timerId: null, deadline: 0, total: QUESTION_TIME_MS
-            };
-            $('main-page').classList.add('blurred');
-            $('quiz-modal').classList.add('active');
-            updateQuizHeader();
-            showNext();
-            pump();
+          quiz = {
+            active: true,
+            ready: [],
+            inflight: false,
+            abort: new AbortController(),
+            n: 0,
+            answered: 0,
+            correct: 0,
+            unanswered: 0,
+            wrong: 0,
+            status: "",
+            fails: 0,
+            fatal: false,
+            current: null,
+            timerId: null,
+            deadline: 0,
+            total: QUESTION_TIME_MS,
+          };
+          $("main-page").classList.add("blurred");
+          $("quiz-modal").classList.add("active");
+          updateQuizHeader();
+          showNext();
+          pump();
         }
 
         function pump() {
-            const qz = quiz;
-            if (!qz || !qz.active || qz.inflight || qz.fatal || qz.ready.length >= READY_BUFFER) return;
-            qz.inflight = true;
-            generateQuestion(qz.abort.signal, (s) => { qz.status = s; if (phase === 'loading' && quiz === qz) renderLoading(); })
-                .then((q) => { qz.ready.push(q); qz.fails = 0; qz.status = ''; })
-                .catch((e) => {
-                    if (!qz.active || (e && e.name === 'AbortError')) return;
-                    qz.fails++;
-                    if (e.message === 'NO_KEY') { qz.fatal = true; qz.status = 'هیچ کلید معتبری وجود ندارد. keys.txt را بررسی کن.'; }
-                    else qz.status = 'تولید سوال ناموفق بود؛ تلاش دوباره...';
-                })
-                .finally(() => {
-                    if (!qz.active || quiz !== qz) return;
-                    qz.inflight = false;
-                    if (phase === 'loading') { if (qz.ready.length) showNext(); else renderLoading(); }
-                    if (qz.fatal) return;
-                    if (qz.fails) setTimeout(pump, Math.min(3000 * qz.fails, 15000)); else pump();
-                });
+          const qz = quiz;
+          if (
+            !qz ||
+            !qz.active ||
+            qz.inflight ||
+            qz.fatal ||
+            qz.ready.length >= READY_BUFFER
+          )
+            return;
+          qz.inflight = true;
+          generateQuestion(qz.abort.signal, (s) => {
+            qz.status = s;
+            if (phase === "loading" && quiz === qz) renderLoading();
+          })
+            .then((q) => {
+              qz.ready.push(q);
+              qz.fails = 0;
+              qz.status = "";
+            })
+            .catch((e) => {
+              if (!qz.active || (e && e.name === "AbortError")) return;
+              qz.fails++;
+              if (e.message === "NO_KEY") {
+                qz.fatal = true;
+                qz.status =
+                  "هیچ کلید معتبری وجود ندارد. در تنظیمات کلید اضافه کن.";
+              } else qz.status = "تولید سوال ناموفق بود؛ تلاش دوباره...";
+            })
+            .finally(() => {
+              if (!qz.active || quiz !== qz) return;
+              qz.inflight = false;
+              if (phase === "loading") {
+                if (qz.ready.length) showNext();
+                else renderLoading();
+              }
+              if (qz.fatal) return;
+              if (qz.fails) setTimeout(pump, Math.min(3000 * qz.fails, 15000));
+              else pump();
+            });
         }
 
         function renderLoading() {
-            const q = $('question-text');
-            q.classList.add('loading');
-            q.textContent = 'در حال طراحی سوال توسط هوش مصنوعی...' + (quiz && quiz.status ? '\n' + quiz.status : '');
+          const q = $("question-text");
+          q.classList.add("loading");
+          q.textContent =
+            "در حال طراحی سوال توسط هوش مصنوعی..." +
+            (quiz && quiz.status ? "\n" + quiz.status : "");
         }
 
         function showNext() {
-            clearInterval(quiz.timerId);
-            $('options-container').innerHTML = '';
-            $('explanation-box').classList.remove('show');
-            $('timer-bar').style.width = '0%';
-            $('timer-text').textContent = '';
+          clearInterval(quiz.timerId);
+          $("options-container").innerHTML = "";
+          $("explanation-box").classList.remove("show");
+          $("timer-bar").style.width = "0%";
+          $("timer-text").textContent = "";
 
-            if (!quiz.ready.length) {
-                phase = 'loading';
-                renderLoading();
-                pump();
-                return;
-            }
-            const q = quiz.ready.shift();
-            quiz.current = q;
-            quiz.n++;
-            phase = 'answering';
-            $('current-q-num').textContent = quiz.n;
-            const qb = $('question-text');
-            qb.classList.remove('loading');
-            qb.textContent = q.question;
+          if (!quiz.ready.length) {
+            phase = "loading";
+            renderLoading();
+            pump();
+            return;
+          }
+          const q = quiz.ready.shift();
+          quiz.current = q;
+          quiz.n++;
+          phase = "answering";
+          $("current-q-num").textContent = quiz.n;
+          const qb = $("question-text");
+          qb.classList.remove("loading");
+          qb.textContent = q.question;
 
-            q.options.forEach((opt, i) => {
-                const label = document.createElement('label');
-                label.className = 'option-label';
-                const circle = document.createElement('div');
-                circle.className = 'radio-circle';
-                const text = document.createElement('div');
-                text.className = 'option-text';
-                text.textContent = opt;
-                label.appendChild(circle);
-                label.appendChild(text);
-                label.addEventListener('click', () => answer(i));
-                $('options-container').appendChild(label);
-            });
+          q.options.forEach((opt, i) => {
+            const label = document.createElement("label");
+            label.className = "option-label";
+            const circle = document.createElement("div");
+            circle.className = "radio-circle";
+            const text = document.createElement("div");
+            text.className = "option-text";
+            text.textContent = opt;
+            label.appendChild(circle);
+            label.appendChild(text);
+            label.addEventListener("click", () => answer(i));
+            $("options-container").appendChild(label);
+          });
 
-            startTimer(QUESTION_TIME_MS, false);
-            pump();   // وقتی سوال فعلی نمایش داده می‌شود، سوال بعدی در حال طراحی است
+          startTimer(QUESTION_TIME_MS, false);
+          pump(); // وقتی سوال فعلی نمایش داده می‌شود، سوال بعدی در حال طراحی است
         }
 
         function startTimer(ms, review) {
-            clearInterval(quiz.timerId);
-            quiz.total = ms;
-            quiz.deadline = Date.now() + ms;
-            $('timer-bar').classList.toggle('review', review);
-            tick();
-            quiz.timerId = setInterval(tick, 100);
+          clearInterval(quiz.timerId);
+          quiz.total = ms;
+          quiz.deadline = Date.now() + ms;
+          $("timer-bar").classList.toggle("review", review);
+          tick();
+          quiz.timerId = setInterval(tick, 100);
         }
 
         function tick() {
-            if (!quiz || !quiz.active) return;
-            const left = Math.max(0, quiz.deadline - Date.now());
-            const bar = $('timer-bar');
-            bar.style.width = (left / quiz.total * 100) + '%';
-            const secs = Math.ceil(left / 1000);
-            if (phase === 'review') {
-                $('timer-text').textContent = 'بعدی: ' + secs;
-                bar.classList.remove('low');
-            } else {
-                $('timer-text').textContent = secs + ' ثانیه';
-                bar.classList.toggle('low', secs <= 10);
-            }
-            if (left <= 0) {
-                clearInterval(quiz.timerId);
-                if (phase === 'answering') settle(null);
-                else if (phase === 'review') showNext();
-            }
+          if (!quiz || !quiz.active) return;
+          const left = Math.max(0, quiz.deadline - Date.now());
+          const bar = $("timer-bar");
+          bar.style.width = (left / quiz.total) * 100 + "%";
+          const secs = Math.ceil(left / 1000);
+          if (phase === "review") {
+            $("timer-text").textContent = "بعدی: " + secs;
+            bar.classList.remove("low");
+          } else {
+            $("timer-text").textContent = secs + " ثانیه";
+            bar.classList.toggle("low", secs <= 10);
+          }
+          if (left <= 0) {
+            clearInterval(quiz.timerId);
+            if (phase === "answering") settle(null);
+            else if (phase === "review") showNext();
+          }
         }
 
         function answer(i) {
-            if (!quiz || phase !== 'answering') return;
-            settle(i);
+          if (!quiz || phase !== "answering") return;
+          settle(i);
         }
 
         // chosen = شماره گزینه یا null برای اتمام زمان
         function settle(chosen) {
-            clearInterval(quiz.timerId);
-            phase = 'review';
-            const q = quiz.current;
-            const isCorrect = chosen === q.correct;
+          clearInterval(quiz.timerId);
+          phase = "review";
+          const q = quiz.current;
+          const isCorrect = chosen === q.correct;
 
-            const labels = document.querySelectorAll('.option-label');
-            labels.forEach((l) => l.classList.add('disabled'));
-            if (chosen !== null) labels[chosen].classList.add('selected');
-            if (isCorrect) labels[chosen].classList.add('correct');
-            else {
-                if (chosen !== null) labels[chosen].classList.add('wrong');
-                labels[q.correct].classList.add('correct');
-            }
+          const labels = document.querySelectorAll(".option-label");
+          labels.forEach((l) => l.classList.add("disabled"));
+          if (chosen !== null) labels[chosen].classList.add("selected");
+          if (isCorrect) labels[chosen].classList.add("correct");
+          else {
+            if (chosen !== null) labels[chosen].classList.add("wrong");
+            labels[q.correct].classList.add("correct");
+          }
 
-            const head = isCorrect ? '✅ درست!' : (chosen === null ? '⏰ زمان تمام شد (بی‌جواب ثبت شد).' : '❌ نادرست.');
-            const box = $('explanation-box');
-            box.textContent = head + '\nپاسخ صحیح: ' + q.options[q.correct] + '\n\n' + q.explanation;
-            box.classList.add('show');
+          const head = isCorrect
+            ? "✅ درست!"
+            : chosen === null
+              ? "⏰ زمان تمام شد (بی‌جواب ثبت شد)."
+              : "❌ نادرست.";
+          const box = $("explanation-box");
+          box.textContent =
+            head +
+            "\nپاسخ صحیح: " +
+            q.options[q.correct] +
+            "\n\n" +
+            q.explanation;
+          box.classList.add("show");
 
-            // آمار
-            quiz.answered++;
-            if (isCorrect) quiz.correct++;
-            else if (chosen === null) quiz.unanswered++;
-            else quiz.wrong++;
+          // آمار
+          quiz.answered++;
+          if (isCorrect) quiz.correct++;
+          else if (chosen === null) quiz.unanswered++;
+          else quiz.wrong++;
 
-            userProgress.totalAnswered++;
-            if (isCorrect) userProgress.totalCorrect++;
-            if (chosen === null) userProgress.totalUnanswered++;
-            userProgress.answerHistory.push(isCorrect);
-            userProgress.answerHistory = userProgress.answerHistory.slice(-50);
-            saveProgress();
-            updateOverallProgressUI();
-            updateQuizHeader();
+          userProgress.totalAnswered++;
+          if (isCorrect) userProgress.totalCorrect++;
+          if (chosen === null) userProgress.totalUnanswered++;
+          userProgress.answerHistory.push(isCorrect);
+          userProgress.answerHistory = userProgress.answerHistory.slice(-50);
+          saveProgress();
+          updateOverallProgressUI();
+          updateQuizHeader();
 
-            dbAdd('results', {
-                ts: Date.now(), question: q.question, options: q.options, correct: q.correct,
-                chosen, status: isCorrect ? 'correct' : (chosen === null ? 'unanswered' : 'wrong'),
-                source: q.source, model: q.model
-            }).catch(() => { /* ذخیره تاریخچه اختیاری است */ });
+          dbAdd("results", {
+            ts: Date.now(),
+            question: q.question,
+            options: q.options,
+            correct: q.correct,
+            chosen,
+            status: isCorrect
+              ? "correct"
+              : chosen === null
+                ? "unanswered"
+                : "wrong",
+            source: q.source,
+            model: q.model,
+          }).catch(() => {
+            /* ذخیره تاریخچه اختیاری است */
+          });
 
-            startTimer(REVIEW_TIME_MS, true);
+          startTimer(REVIEW_TIME_MS, true);
         }
 
         function updateQuizHeader() {
-            const pct = quiz.answered ? Math.round((quiz.correct / quiz.answered) * 100) : null;
-            $('quiz-grade').textContent = 'نمره: ' + (pct === null ? '--' : gradeOf(pct));
-            $('quiz-score').textContent = 'امتیاز: ' + (quiz.correct * 10);
+          const pct = quiz.answered
+            ? Math.round((quiz.correct / quiz.answered) * 100)
+            : null;
+          $("quiz-grade").textContent =
+            "نمره: " + (pct === null ? "--" : gradeOf(pct));
+          $("quiz-score").textContent = "امتیاز: " + quiz.correct * 10;
         }
 
         function endQuiz() {
-            if (!quiz) return;
-            const qz = quiz;
-            qz.active = false;
-            clearInterval(qz.timerId);
-            qz.abort.abort();
-            phase = 'idle';
-            $('quiz-modal').classList.remove('active');
+          if (!quiz) return;
+          const qz = quiz;
+          qz.active = false;
+          clearInterval(qz.timerId);
+          qz.abort.abort();
+          phase = "idle";
+          $("quiz-modal").classList.remove("active");
 
-            if (qz.answered > 0) {
-                const pct = Math.round((qz.correct / qz.answered) * 100);
-                $('sum-grade').textContent = gradeOf(pct);
-                $('sum-correct').textContent = qz.correct;
-                $('sum-wrong').textContent = qz.wrong;
-                $('sum-unanswered').textContent = qz.unanswered;
-                $('sum-score').textContent = qz.correct * 10;
-                $('summary-modal').classList.add('active');
-            } else {
-                $('main-page').classList.remove('blurred');
-            }
-            quiz = null;
+          if (qz.answered > 0) {
+            const pct = Math.round((qz.correct / qz.answered) * 100);
+            $("sum-grade").textContent = gradeOf(pct);
+            $("sum-correct").textContent = qz.correct;
+            $("sum-wrong").textContent = qz.wrong;
+            $("sum-unanswered").textContent = qz.unanswered;
+            $("sum-score").textContent = qz.correct * 10;
+            $("summary-modal").classList.add("active");
+          } else {
+            $("main-page").classList.remove("blurred");
+          }
+          quiz = null;
         }
 
         // ================= Rendering =================
         function renderPanels() {
-            $('resources-count').textContent = resources.length;
-            const names = resources.slice(0, 3).map((r) => r.name);
-            $('resources-names').textContent = resources.length
-                ? names.join('، ') + (resources.length > 3 ? ' و ...' : '') + ' — تکه‌های قابل استفاده: ' + allChunks.length
-                : '(منبعی پیدا نشد)';
+          $("resources-count").textContent = resources.length;
+          const names = resources.slice(0, 3).map((r) => r.name);
+          $("resources-names").textContent = resources.length
+            ? names.join("، ") +
+              (resources.length > 3 ? " و ..." : "") +
+              " — تکه‌های قابل استفاده: " +
+              allChunks.length
+            : "(منبعی پیدا نشد)";
 
-            const panel = $('api-panel');
-            panel.innerHTML = '';
-            const head = document.createElement('div');
-            head.className = 'api-item';
-            head.textContent = 'تعداد API فعال: ' + keys.filter((k) => ks(k).status !== 'invalid').length;
-            panel.appendChild(head);
+          const panel = $("api-panel");
+          panel.innerHTML = "";
+          const head = document.createElement("div");
+          head.className = "api-item";
+          head.textContent =
+            "تعداد API فعال: " +
+            keys.filter((k) => ks(k).status !== "invalid").length;
+          panel.appendChild(head);
 
-            if (!keys.length) {
-                const d = document.createElement('div');
-                d.textContent = 'کلیدی پیدا نشد (keys.txt)';
-                panel.appendChild(d);
-            }
-            keys.forEach((k, i) => {
-                const [label, cls] = keyStatusInfo(k);
-                const d = document.createElement('div');
-                d.style.fontSize = '0.8rem';
-                const n = document.createElement('span');
-                n.textContent = 'OpenRouter #' + (i + 1) + ' / ';
-                const s = document.createElement('span');
-                s.className = cls;
-                s.textContent = label;
-                d.appendChild(n);
-                d.appendChild(s);
-                panel.appendChild(d);
-            });
-            const m = document.createElement('div');
-            m.style.cssText = 'font-size:0.8rem;margin-top:5px';
-            m.textContent = 'مدل‌ها: ' + models.length;
-            panel.appendChild(m);
+          if (!keys.length) {
+            const d = document.createElement("div");
+            d.textContent = "کلیدی ثبت نشده (از ⚙ اضافه کن)";
+            panel.appendChild(d);
+          }
+          keys.forEach((k, i) => {
+            const [label, cls] = keyStatusInfo(k);
+            const d = document.createElement("div");
+            d.style.fontSize = "0.8rem";
+            const n = document.createElement("span");
+            n.textContent = "OpenRouter #" + (i + 1) + " / ";
+            const s = document.createElement("span");
+            s.className = cls;
+            s.textContent = label;
+            d.appendChild(n);
+            d.appendChild(s);
+            panel.appendChild(d);
+          });
+          const m = document.createElement("div");
+          m.style.cssText = "font-size:0.8rem;margin-top:5px";
+          m.textContent = "مدل‌ها: " + models.length;
+          panel.appendChild(m);
         }
 
         function renderSettingsLists() {
-            const rl = $('resources-list');
-            rl.innerHTML = '';
-            if (!resources.length) {
-                const d = document.createElement('p');
-                d.className = 'hint';
-                d.textContent = 'فایلی اضافه نشده است.';
-                rl.appendChild(d);
-            }
-            resources.forEach((r) => {
-                const row = document.createElement('div');
-                row.className = 'list-item';
-                const name = document.createElement('span');
-                name.className = 'name';
-                name.textContent = r.name;
-                const meta = document.createElement('span');
-                meta.className = 'meta';
-                meta.textContent = fmtSize(r.size || r.text.length);
-                row.appendChild(name); row.appendChild(meta);
-                rl.appendChild(row);
-            });
+          const rl = $("resources-list");
+          rl.innerHTML = "";
+          if (!resources.length) {
+            const d = document.createElement("p");
+            d.className = "hint";
+            d.textContent = "فایلی اضافه نشده است.";
+            rl.appendChild(d);
+          }
+          resources.forEach((r) => {
+            const row = document.createElement("div");
+            row.className = "list-item";
+            const name = document.createElement("span");
+            name.className = "name";
+            name.textContent = r.name;
+            const meta = document.createElement("span");
+            meta.className = "meta";
+            meta.textContent = fmtSize(r.size || r.text.length);
+            row.appendChild(name);
+            row.appendChild(meta);
+            rl.appendChild(row);
+          });
 
-            const kl = $('keys-list');
-            kl.innerHTML = '';
-            keys.forEach((k) => {
-                const [label, cls] = keyStatusInfo(k);
-                const row = document.createElement('div');
-                row.className = 'list-item';
-                const name = document.createElement('span');
-                name.className = 'name ltr';
-                name.textContent = maskKey(k);
-                const st = document.createElement('span');
-                st.className = 'meta ' + cls;
-                st.textContent = label;
-                const chk = document.createElement('button');
-                chk.className = 'btn small';
-                chk.textContent = 'بررسی';
-                chk.addEventListener('click', () => { ks(k).status = 'unknown'; ks(k).keyUntil = 0; checkKey(k); });
-                row.appendChild(name); row.appendChild(st); row.appendChild(chk);
-                kl.appendChild(row);
+          const kl = $("keys-list");
+          kl.innerHTML = "";
+          keys.forEach((k) => {
+            const [label, cls] = keyStatusInfo(k);
+            const row = document.createElement("div");
+            row.className = "list-item";
+            const name = document.createElement("span");
+            name.className = "name ltr";
+            name.textContent = maskKey(k);
+            const st = document.createElement("span");
+            st.className = "meta " + cls;
+            st.textContent = label;
+            const chk = document.createElement("button");
+            chk.className = "btn small";
+            chk.textContent = "بررسی";
+            chk.addEventListener("click", () => {
+              ks(k).status = "unknown";
+              ks(k).keyUntil = 0;
+              checkKey(k);
             });
+            const del = document.createElement("button");
+            del.className = "btn danger small";
+            del.textContent = "حذف";
+            del.addEventListener("click", () => {
+              keys = keys.filter((x) => x !== k);
+              delete keyState[k];
+              store.set(LS_KEYS, keys);
+              renderAll();
+            });
+            row.appendChild(name);
+            row.appendChild(st);
+            row.appendChild(chk);
+            row.appendChild(del);
+            kl.appendChild(row);
+          });
 
-            dbCount('results').then((n) => {
-                $('data-info').textContent = 'سوالات ذخیره‌شده در تاریخچه: ' + n + ' | کل پاسخ‌ها: ' + userProgress.totalAnswered +
-                    ' | بی‌جواب: ' + userProgress.totalUnanswered;
-            }).catch(() => {});
+          dbCount("results")
+            .then((n) => {
+              $("data-info").textContent =
+                "سوالات ذخیره‌شده در تاریخچه: " +
+                n +
+                " | کل پاسخ‌ها: " +
+                userProgress.totalAnswered +
+                " | بی‌جواب: " +
+                userProgress.totalUnanswered;
+            })
+            .catch(() => {});
         }
 
         function renderAll() {
-            renderPanels();
-            renderSettingsLists();
-            updateOverallProgressUI();
+          renderPanels();
+          renderSettingsLists();
+          updateOverallProgressUI();
         }
 
         // ================= Settings modal =================
         function openSettings() {
-            $('models-input').value = models.join('\n');
-            renderSettingsLists();
-            $('main-page').classList.add('blurred');
-            $('settings-modal').classList.add('active');
+          $("models-input").value = models.join("\n");
+          renderSettingsLists();
+          $("main-page").classList.add("blurred");
+          $("settings-modal").classList.add("active");
         }
         function closeSettings() {
-            $('settings-modal').classList.remove('active');
-            $('main-page').classList.remove('blurred');
-            renderAll();
+          $("settings-modal").classList.remove("active");
+          $("main-page").classList.remove("blurred");
+          renderAll();
         }
 
         function saveModelsFromInput() {
-            const list = $('models-input').value.split('\n').map((s) => s.trim()).filter(Boolean);
-            models = list.length ? Array.from(new Set(list)) : DEFAULT_MODELS.slice();
-            store.set(LS_MODELS, models);
-            Object.keys(keyState).forEach((k) => { keyState[k].mu = {}; });
-            renderPanels();
+          const list = $("models-input")
+            .value.split("\n")
+            .map((s) => s.trim())
+            .filter(Boolean);
+          models = list.length
+            ? Array.from(new Set(list))
+            : DEFAULT_MODELS.slice();
+          store.set(LS_MODELS, models);
+          Object.keys(keyState).forEach((k) => {
+            keyState[k].mu = {};
+          });
+          renderPanels();
         }
 
         async function fetchFreeModels() {
-            const btn = $('fetch-models');
-            btn.disabled = true;
-            try {
-                const r = await fetch(MODELS_URL);
-                const j = await r.json();
-                const list = (j.data || [])
-                    .filter((m) => typeof m.id === 'string' && m.id.endsWith(':free'))
-                    .filter((m) => !m.architecture || !m.architecture.output_modalities || m.architecture.output_modalities.indexOf('text') >= 0)
-                    .sort((a, b) => (b.context_length || 0) - (a.context_length || 0))
-                    .slice(0, 8)
-                    .map((m) => m.id);
-                if (!list.length) throw new Error('empty');
-                $('models-input').value = list.join('\n');
-                saveModelsFromInput();
-                toast(list.length + ' مدل رایگان ذخیره شد');
-            } catch (e) {
-                toast('دریافت لیست مدل‌ها ناموفق بود (اینترنت را بررسی کن)');
-            }
-            btn.disabled = false;
+          const btn = $("fetch-models");
+          btn.disabled = true;
+          try {
+            const r = await fetch(MODELS_URL);
+            const j = await r.json();
+            const list = (j.data || [])
+              .filter((m) => typeof m.id === "string" && m.id.endsWith(":free"))
+              .filter(
+                (m) =>
+                  !m.architecture ||
+                  !m.architecture.output_modalities ||
+                  m.architecture.output_modalities.indexOf("text") >= 0,
+              )
+              .sort((a, b) => (b.context_length || 0) - (a.context_length || 0))
+              .slice(0, 8)
+              .map((m) => m.id);
+            if (!list.length) throw new Error("empty");
+            $("models-input").value = list.join("\n");
+            saveModelsFromInput();
+            toast(list.length + " مدل رایگان ذخیره شد");
+          } catch (e) {
+            toast("دریافت لیست مدل‌ها ناموفق بود (اینترنت را بررسی کن)");
+          }
+          btn.disabled = false;
         }
 
         // ================= Events =================
         function bindEvents() {
-            $('start-btn').addEventListener('click', startQuiz);
-            $('end-btn').addEventListener('click', endQuiz);
-            $('open-settings').addEventListener('click', openSettings);
-            $('close-settings').addEventListener('click', closeSettings);
-            $('reload-res').addEventListener('click', () => syncProjectResources(true));
-            $('reload-keys').addEventListener('click', () => loadKeysFile(true));
-            
-            
-            $('models-input').addEventListener('change', saveModelsFromInput);
-            $('fetch-models').addEventListener('click', fetchFreeModels);
-            $('reset-stats').addEventListener('click', () => {
-                if (!confirm('آمار و نمودار پاک شود؟')) return;
-                userProgress = { totalCorrect: 0, totalAnswered: 0, totalUnanswered: 0, answerHistory: [] };
-                saveProgress();
-                renderAll();
-            });
-            $('reset-history').addEventListener('click', async () => {
-                if (!confirm('تاریخچه سوالات پاک شود؟')) return;
-                await dbClear('results');
-                renderAll();
-            });
-            $('sum-close').addEventListener('click', () => {
-                $('summary-modal').classList.remove('active');
-                $('main-page').classList.remove('blurred');
-            });
+          $("start-btn").addEventListener("click", startQuiz);
+          $("end-btn").addEventListener("click", endQuiz);
+          $("open-settings").addEventListener("click", openSettings);
+          $("close-settings").addEventListener("click", closeSettings);
+          $("reload-res").addEventListener("click", () =>
+            syncProjectResources(true),
+          );
+          $("add-key").addEventListener("click", () => {
+            addKeys($("key-input").value);
+            $("key-input").value = "";
+          });
+          $("key-input").addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+              addKeys($("key-input").value);
+              $("key-input").value = "";
+            }
+          });
+
+          $("models-input").addEventListener("change", saveModelsFromInput);
+          $("fetch-models").addEventListener("click", fetchFreeModels);
+          $("reset-stats").addEventListener("click", () => {
+            if (!confirm("آمار و نمودار پاک شود؟")) return;
+            userProgress = {
+              totalCorrect: 0,
+              totalAnswered: 0,
+              totalUnanswered: 0,
+              answerHistory: [],
+            };
+            saveProgress();
+            renderAll();
+          });
+          $("reset-history").addEventListener("click", async () => {
+            if (!confirm("تاریخچه سوالات پاک شود؟")) return;
+            await dbClear("results");
+            renderAll();
+          });
+          $("sum-close").addEventListener("click", () => {
+            $("summary-modal").classList.remove("active");
+            $("main-page").classList.remove("blurred");
+          });
         }
 
         // ================= Init =================
         async function init() {
-            loadProgress();
-            loadSettings();
-            db = await openDB();
-            await loadResources();
-            bindEvents();
-            renderAll();
-            loadKeysFile(false);
-            syncProjectResources(false);
+          loadProgress();
+          loadSettings();
+          db = await openDB();
+          await loadResources();
+          bindEvents();
+          renderAll();
+          keys.forEach(checkKey);
+          syncProjectResources(false);
 
-            if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-                navigator.serviceWorker.register('sw.js').catch(() => { /* PWA اختیاری است */ });
-            }
+          if (
+            "serviceWorker" in navigator &&
+            /^https?:$/.test(location.protocol)
+          ) {
+            navigator.serviceWorker.register("sw.js").catch(() => {
+              /* PWA اختیاری است */
+            });
+          }
         }
 
         init();
-    })();
+      })();
     </script>
-</body>
+  </body>
 </html>
