@@ -1,5 +1,5 @@
 // Service Worker ساده: ابتدا شبکه، در صورت آفلاین بودن کش
-const CACHE = 'smart-quiz-v2';
+const CACHE = 'smart-quiz-v3';
 const SHELL = [
   './',
   './index.html',

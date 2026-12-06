@@ -1,6 +1,0 @@
-# نام فایل‌های PDF یا txt داخل همین پوشه (resources)، هر خط یک فایل
-# مثال:
-# mesbah1.txt
-# book1.pdf
-mesbah1.pdf
-mesbah1.txt

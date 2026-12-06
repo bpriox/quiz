@@ -874,6 +874,62 @@
         }
       }
 
+      /* ================= Library ================= */
+      .library {
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .book-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        max-height: 280px;
+        overflow-y: auto;
+      }
+      .book-card {
+        text-align: right;
+        width: 100%;
+        padding: 14px 16px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(255, 255, 255, 0.03);
+        color: var(--text-main);
+        cursor: pointer;
+        transition: all 0.2s;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .book-card:hover {
+        border-color: rgba(176, 38, 255, 0.6);
+        box-shadow: 0 0 15px rgba(176, 38, 255, 0.25);
+      }
+      .book-card.selected {
+        border-color: var(--neon-blue);
+        background: rgba(0, 243, 255, 0.08);
+        box-shadow: 0 0 18px rgba(0, 243, 255, 0.3);
+      }
+      .book-title {
+        font-weight: 900;
+        font-size: 1rem;
+        word-break: break-word;
+      }
+      .book-meta {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+      }
+      .hint-empty {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        line-height: 1.8;
+        text-align: center;
+      }
+      .hint-empty:empty {
+        display: none;
+      }
+
       /* ================= Responsive ================= */
       @media (max-width: 480px) {
         .panels-container {
@@ -948,6 +1004,12 @@
           </div>
         </div>
 
+        <div class="library glass-panel">
+          <div class="panel-title">کتابخانه</div>
+          <div class="hint-empty status-warn" id="lib-status"></div>
+          <div class="book-list" id="book-list"></div>
+        </div>
+
         <button class="start-btn" id="start-btn">
           <span class="play-icon">▶</span>
           شروع تست
@@ -1011,15 +1073,15 @@
           </div>
 
           <div class="section">
-            <h3>۱) منابع (PDF یا txt داخل پروژه)</h3>
+            <h3>۱) کتاب‌ها (پوشه books)</h3>
             <p class="hint">
-              فایل‌های PDF و txt از پوشه resources پروژه (طبق
-              resources/list.txt) خوانده می‌شوند. متن هر فایل یک‌بار ذخیره
-              می‌شود. بخش‌های خراب یا بی‌معنی متن خودکار کنار گذاشته می‌شوند.
+              اسم فایل‌های PDF و txt داخل پوشه books پروژه خودکار از GitHub
+              خوانده می‌شود. متن هر کتاب بعد از انتخاب، یک‌بار استخراج و ذخیره
+              می‌شود. بخش‌های خراب متن خودکار کنار گذاشته می‌شوند.
             </p>
 
             <button class="btn pink full" id="reload-res">
-              بازخوانی منابع از پروژه
+              تازه‌سازی لیست کتاب‌ها
             </button>
             <div
               id="resources-list"
@@ -1131,7 +1193,13 @@
         ];
 
         const LS_KEYS = "oq_keys";
-        const RES_LIST = "resources/list.txt";
+        const RES_LIST = "books/list.txt"; // فقط پشتیبان (وقتی لیست‌گرفتن از GitHub ممکن نیست)
+        const BOOKS_DIR = "books/";
+        const GH_OWNER = "bpriox"; // اگر روی github.io اجرا شود خودکار تشخیص داده می‌شود
+        const GH_REPO = "quiz";
+        const LS_BOOK = "oq_book";
+        const LS_BOOKS = "oq_books_cache";
+        const LS_BOOKSTATS = "oq_bookstats";
         const PDFJS_URL =
           "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
         const PDFJS_WORKER =
@@ -1436,11 +1504,13 @@
 
         function rebuildChunks() {
           allChunks = [];
-          resources.forEach((r) => {
-            chunkText(r.text).forEach((t, i) =>
-              allChunks.push({ rid: r.id, name: r.name, i, text: t }),
-            );
-          });
+          resources
+            .filter((r) => r.name === currentBook)
+            .forEach((r) => {
+              chunkText(r.text).forEach((t, i) =>
+                allChunks.push({ rid: r.id, name: r.name, i, text: t }),
+              );
+            });
           usedChunks.clear();
         }
 
@@ -1463,6 +1533,8 @@
         function setResStatus(t) {
           const el = $("res-status");
           if (el) el.textContent = t;
+          const l = $("lib-status");
+          if (l) l.textContent = t;
         }
 
         function parseLines(text) {
@@ -1484,8 +1556,7 @@
 
         async function fetchTxt(name) {
           const r = await fetch(
-            new URL("resources/" + encodeURIComponent(name), location.href)
-              .href,
+            new URL(BOOKS_DIR + encodeURIComponent(name), location.href).href,
           );
           if (!r.ok) throw new Error("http " + r.status);
           return await r.text();
@@ -1500,7 +1571,7 @@
         async function extractPdf(name, onProgress) {
           await ensurePdfJs();
           const url = new URL(
-            "resources/" + encodeURIComponent(name),
+            BOOKS_DIR + encodeURIComponent(name),
             location.href,
           ).href;
           const pdf = await window.pdfjsLib.getDocument({ url }).promise;
@@ -1519,66 +1590,205 @@
           return pages.join("\n\n");
         }
 
-        // لیست PDFها از resources/list.txt خوانده می‌شود؛ متن هر PDF فقط یک‌بار استخراج و در IndexedDB ذخیره می‌شود
-        async function syncProjectResources(force) {
-          if (resLoading) return;
+        // ================= Library (پوشه books) =================
+        let books = [];
+        let currentBook = store.get(LS_BOOK, "");
+
+        function bookTitle(n) {
+          return n.replace(/(\.pdf)?\.(pdf|txt)$/i, "");
+        }
+
+        function ghRepo() {
+          const m = location.hostname.match(/^([^.]+)\.github\.io$/i);
+          if (m) {
+            const repo = location.pathname.split("/")[1];
+            if (repo) return { o: m[1], r: repo };
+          }
+          return { o: GH_OWNER, r: GH_REPO };
+        }
+
+        // لیست فایل‌های پوشه books را از GitHub می‌خواند (روی GitHub Pages بدون لیست‌کردن پوشه ممکن نیست)
+        async function listFromGitHub() {
+          try {
+            const g = ghRepo();
+            const res = await fetch(
+              "https://api.github.com/repos/" +
+                g.o +
+                "/" +
+                g.r +
+                "/contents/" +
+                BOOKS_DIR.replace(/\/$/, ""),
+            );
+            if (!res.ok) return null;
+            const j = await res.json();
+            if (!Array.isArray(j)) return null;
+            return j
+              .filter(
+                (f) =>
+                  f.type === "file" &&
+                  /\.(pdf|txt)$/i.test(f.name) &&
+                  f.name.toLowerCase() !== "list.txt",
+              )
+              .map((f) => f.name)
+              .sort((x, y) => x.localeCompare(y, "fa"));
+          } catch (e) {
+            return null;
+          }
+        }
+
+        async function listFromFile() {
+          try {
+            const r = await fetch(RES_LIST, { cache: "no-store" });
+            if (!r.ok) return null;
+            const l = parseLines(await r.text()).map((n) =>
+              n.replace(/^books\//, ""),
+            );
+            return l.length ? l : null;
+          } catch (e) {
+            return null;
+          }
+        }
+
+        async function loadBookList(force) {
+          setResStatus("در حال خواندن لیست کتاب‌ها...");
+          const cache = store.get(LS_BOOKS, null);
+          let list = null;
+          if (
+            !force &&
+            cache &&
+            Array.isArray(cache.list) &&
+            Date.now() - cache.ts < 600000
+          )
+            list = cache.list;
+          if (!list) {
+            list = await listFromGitHub();
+            if (list) store.set(LS_BOOKS, { ts: Date.now(), list });
+          }
+          if (!list) list = await listFromFile();
+          if (!list && cache && Array.isArray(cache.list)) list = cache.list;
+          books = list || [];
+          setResStatus("");
+          if (currentBook && !books.includes(currentBook)) currentBook = "";
+          if (!currentBook && books.length === 1) currentBook = books[0];
+          if (currentBook) store.set(LS_BOOK, currentBook);
+          rebuildChunks();
+          renderAll();
+          if (force)
+            toast(
+              books.length
+                ? books.length + " کتاب پیدا شد"
+                : "کتابی در پوشه books پیدا نشد",
+            );
+          if (currentBook)
+            await ensureBookText(currentBook).then(() => {
+              rebuildChunks();
+              renderAll();
+            });
+        }
+
+        // متن کتاب فقط وقتی انتخاب شود استخراج و ذخیره می‌شود
+        async function ensureBookText(name) {
+          if (resources.some((r) => r.name === name)) return true;
           resLoading = true;
           try {
-            let names = [];
-            try {
-              const r = await fetch(RES_LIST, { cache: "no-store" });
-              if (r.ok)
-                names = parseLines(await r.text()).map((n) =>
-                  n.replace(/^resources\//, ""),
+            const text = /\.txt$/i.test(name)
+              ? await fetchTxt(name)
+              : await extractPdf(name, (p, n) =>
+                  setResStatus(
+                    "در حال خواندن " +
+                      bookTitle(name) +
+                      " (" +
+                      p +
+                      "/" +
+                      n +
+                      ")",
+                  ),
                 );
-            } catch (e) {
-              /* ignore */
+            if (text.length < 150) {
+              toast("متن قابل استفاده‌ای در این فایل نبود: " + name);
+              return false;
             }
-            if (!names.length) {
-              setResStatus("resources/list.txt پیدا نشد یا خالی است");
-              toast("resources/list.txt پیدا نشد یا خالی است");
-              return;
-            }
-
-            if (force) await dbClear("resources");
-            let cached = await dbAll("resources");
-            for (const c of cached)
-              if (!names.includes(c.name)) await dbDel("resources", c.id);
-            cached = cached.filter((c) => names.includes(c.name));
-            const have = new Set(cached.map((c) => c.name));
-
-            for (const name of names) {
-              if (have.has(name)) continue;
-              try {
-                const text = /\.txt$/i.test(name)
-                  ? await fetchTxt(name)
-                  : await extractPdf(name, (p, n) =>
-                      setResStatus(
-                        "در حال خواندن " + name + " (" + p + "/" + n + ")",
-                      ),
-                    );
-                if (text.length < 150) {
-                  toast("متن قابل استفاده‌ای در این فایل نبود: " + name);
-                  continue;
-                }
-                await dbAdd("resources", {
-                  name,
-                  text,
-                  size: text.length,
-                  addedAt: Date.now(),
-                });
-                await loadResources();
-                renderAll();
-              } catch (e) {
-                toast("خواندن فایل ناموفق بود: " + name);
-              }
-            }
+            await dbAdd("resources", {
+              name,
+              text,
+              size: text.length,
+              addedAt: Date.now(),
+            });
             await loadResources();
+            return true;
+          } catch (e) {
+            toast("خواندن کتاب ناموفق بود: " + name);
+            return false;
           } finally {
             resLoading = false;
             setResStatus("");
-            renderAll();
           }
+        }
+
+        async function selectBook(name) {
+          if (resLoading) {
+            toast("صبر کن تا خواندن کتاب فعلی تمام شود");
+            return;
+          }
+          if (quiz && quiz.active) return;
+          currentBook = name;
+          store.set(LS_BOOK, name);
+          rebuildChunks();
+          renderAll();
+          await ensureBookText(name);
+          rebuildChunks();
+          renderAll();
+        }
+
+        function bumpBookStat(name, ok) {
+          if (!name) return;
+          const st = store.get(LS_BOOKSTATS, {});
+          const b = st[name] || { a: 0, c: 0 };
+          b.a++;
+          if (ok) b.c++;
+          st[name] = b;
+          store.set(LS_BOOKSTATS, st);
+          renderLibrary();
+        }
+
+        function renderLibrary() {
+          const box = $("book-list");
+          if (!box) return;
+          box.innerHTML = "";
+          if (!books.length) {
+            const d = document.createElement("div");
+            d.className = "hint-empty";
+            d.textContent =
+              "کتابی پیدا نشد. فایل‌های PDF یا txt را داخل پوشه books پروژه بگذار.";
+            box.appendChild(d);
+            return;
+          }
+          const stats = store.get(LS_BOOKSTATS, {});
+          books.forEach((name) => {
+            const card = document.createElement("button");
+            card.className =
+              "book-card" + (name === currentBook ? " selected" : "");
+            const t = document.createElement("div");
+            t.className = "book-title";
+            t.textContent = bookTitle(name);
+            const m = document.createElement("div");
+            m.className = "book-meta";
+            const st = stats[name];
+            m.textContent =
+              (/\.txt$/i.test(name) ? "TXT" : "PDF") +
+              " · " +
+              (st && st.a
+                ? "نمره " +
+                  gradeOf(Math.round((st.c / st.a) * 100)) +
+                  " · " +
+                  st.a +
+                  " پاسخ"
+                : "هنوز شروع نشده");
+            card.appendChild(t);
+            card.appendChild(m);
+            card.addEventListener("click", () => selectBook(name));
+            box.appendChild(card);
+          });
         }
 
         // ================= Keys & models =================
@@ -1845,8 +2055,10 @@
           if (!allChunks.length) {
             toast(
               resLoading
-                ? "منابع در حال خواندن است؛ کمی صبر کن..."
-                : "منبعی پیدا نشد. فایل resources/list.txt را بررسی کن",
+                ? "کتاب در حال خواندن است؛ کمی صبر کن..."
+                : currentBook
+                  ? "متن قابل استفاده‌ای در این کتاب نبود"
+                  : "اول یک کتاب انتخاب کن",
             );
             return;
           }
@@ -2041,6 +2253,7 @@
           if (chosen === null) userProgress.totalUnanswered++;
           userProgress.answerHistory.push(isCorrect);
           userProgress.answerHistory = userProgress.answerHistory.slice(-50);
+          bumpBookStat(q.source, isCorrect);
           saveProgress();
           updateOverallProgressUI();
           updateQuizHeader();
@@ -2099,14 +2312,13 @@
 
         // ================= Rendering =================
         function renderPanels() {
-          $("resources-count").textContent = resources.length;
-          const names = resources.slice(0, 3).map((r) => r.name);
-          $("resources-names").textContent = resources.length
-            ? names.join("، ") +
-              (resources.length > 3 ? " و ..." : "") +
+          $("resources-count").textContent = books.length;
+          $("resources-names").textContent = currentBook
+            ? "انتخاب‌شده: " +
+              bookTitle(currentBook) +
               " — تکه‌های قابل استفاده: " +
               allChunks.length
-            : "(منبعی پیدا نشد)";
+            : "(هنوز کتابی انتخاب نشده)";
 
           const panel = $("api-panel");
           panel.innerHTML = "";
@@ -2214,6 +2426,7 @@
         }
 
         function renderAll() {
+          renderLibrary();
           renderPanels();
           renderSettingsLists();
           updateOverallProgressUI();
@@ -2280,9 +2493,7 @@
           $("end-btn").addEventListener("click", endQuiz);
           $("open-settings").addEventListener("click", openSettings);
           $("close-settings").addEventListener("click", closeSettings);
-          $("reload-res").addEventListener("click", () =>
-            syncProjectResources(true),
-          );
+          $("reload-res").addEventListener("click", () => loadBookList(true));
           $("add-key").addEventListener("click", () => {
             addKeys($("key-input").value);
             $("key-input").value = "";
@@ -2305,6 +2516,7 @@
               answerHistory: [],
             };
             saveProgress();
+            store.set(LS_BOOKSTATS, {});
             renderAll();
           });
           $("reset-history").addEventListener("click", async () => {
@@ -2327,7 +2539,7 @@
           bindEvents();
           renderAll();
           keys.forEach(checkKey);
-          syncProjectResources(false);
+          loadBookList(false);
 
           if (
             "serviceWorker" in navigator &&
